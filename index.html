@@ -67,6 +67,18 @@ nav .bd{position:absolute;top:0;right:18%;background:var(--red);color:#fff;borde
 .vw{font-size:26px;font-weight:900;color:var(--ink);margin-top:4px}.vq{padding:18px 12px}.vcard{cursor:pointer;min-height:220px}
 .opt.ok{background:var(--grnL);border-color:var(--grn);color:var(--grn);font-weight:800}.opt.no{background:var(--redL);border-color:var(--red);color:var(--red)}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mgrid>div{display:flex;flex-direction:column;gap:8px}.mt0{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-weight:700;font-size:14px;min-height:52px}.mt0.sel{border-color:var(--pur);background:var(--lav)}.mt0.ok{opacity:.35;background:var(--grnL);border-color:var(--grn)}.mt0.no{background:var(--redL);border-color:var(--red)}
+.qban{display:flex;gap:14px;align-items:center;margin:8px 0 10px;padding:16px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#6B5B95 0%,#8A79B8 55%,#F28C6B 100%);box-shadow:0 8px 22px rgba(107,91,149,.28);position:relative;overflow:hidden}
+.qban:after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,#F28C6B 0 18px,#FDE3D9 18px 36px,#1A8C8C 36px 54px,#FFF1C9 54px 72px)}
+.qlogo{flex:none;width:64px;height:64px;border-radius:18px;background-color:#fff;background-size:86%;background-position:center;background-repeat:no-repeat;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.qtt{font-weight:900;font-size:19px;line-height:1.25;text-transform:uppercase;letter-spacing:.2px}.qmeta{font-size:12.5px;opacity:.92;margin-top:3px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qchips span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35)}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 10px;box-shadow:0 3px 10px rgba(46,42,71,.06)}
+.qnav{display:flex;gap:5px;flex:1;overflow-x:auto}.qnav button{flex:none;width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:900;color:var(--pur)}.qnav button.part{background:var(--yel);border-color:#E0A100}.qnav button.done{background:var(--grn);border-color:var(--grn);color:#fff}
+.qclock{font-size:12.5px;font-weight:800;background:var(--yel);border-radius:999px;padding:4px 9px;white-space:nowrap}.qclock.over{background:var(--redL);color:var(--red)}.qcnt{font-size:12.5px;font-weight:900;color:var(--pur);white-space:nowrap}
+.qhow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}.qhow div{background:#FFF8EC;border-radius:14px;padding:9px 10px;font-size:12px;line-height:1.35}.qhow b{display:block;color:#B7791F;font-size:12.5px;margin-bottom:2px}
+.qgrp{padding:0;overflow:hidden}.ghead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,var(--pur),var(--pur2));color:#fff}.gico{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.gpart{font-weight:900;font-size:15px;line-height:1.25}.gsub{font-size:12px;opacity:.9}.gbadge{flex:none;background:#fff;color:var(--pur);font-weight:900;font-size:12px;border-radius:999px;padding:4px 10px}.gbody{padding:12px 14px}.gins{background:#F6F2FC;border-left:4px solid var(--pur2);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;margin-bottom:6px}
+@media(max-width:420px){.qhow{grid-template-columns:1fr}.qhow div{display:flex;gap:6px;align-items:baseline}.qhow b{display:inline;white-space:nowrap}}
 .rec.on{animation:pulse 1.2s infinite}.mic{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:900;font-size:15px;padding:9px 16px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.12)}.mic.on{animation:pulse 1.2s infinite}.mic input{display:none}.mic.big{font-size:18px;padding:14px 26px}@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(192,57,43,.15)}}
 .turn{font-weight:900;color:var(--ora);font-size:16px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px;text-align:center}th{background:var(--lav)}td.l{text-align:left}
@@ -196,20 +208,32 @@ function bindAud(url,onT){stopAud();var a=new Audio(url);S.player=a;var p=$('ap'
   $('aback').onclick=function(){a.currentTime=Math.max(0,a.currentTime-5)};
   each('[data-sp]',function(b){b.onclick=function(){a.playbackRate=+b.dataset.sp;each('[data-sp]',function(x){x.classList.toggle('on',x===b)})}});return a}
 function allN(){var all=[];(S.bai.content.groups||[]).forEach(function(g){(g.items||[]).forEach(function(i){all.push(String(i.n))})});return all}
-function quiz(){var b=S.bai,c=b.content||{},k=KIND[c.kind]||KIND.practice;
-  var html='<div class="qtop"><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="qx">✕</button><b style="flex:1;line-height:1.25">'+k[0]+' '+esc(b.title)+'</b>'+(b.due?'<span class="pill p">Hạn '+vn(b.due)+'</span>':'')+'</div><div class="row" style="margin-top:7px"><div class="prog" style="flex:1"><i id="pg" style="width:0"></i></div><span class="small muted" id="cnt"></span></div></div>';
+function dIcon(d){d=String(d||'');return/Nghe/i.test(d)?'🎧':/âm/i.test(d)?'🔤':/Từ vựng|Từ loại/i.test(d)?'📗':/Đọc/i.test(d)?'📖':/Viết|câu/i.test(d)?'✍️':/Giao tiếp/i.test(d)?'💬':/lỗi/i.test(d)?'🔍':/Ngữ pháp/i.test(d)?'✏️':'📝'}
+function quiz(){var b=S.bai,c=b.content||{},k=KIND[c.kind]||KIND.practice,G=c.groups||[],L='ABCDEFGHIJ';
+  var dg=[];G.forEach(function(g){var d=g.dang||'Bài tập';if(dg.indexOf(d)<0)dg.push(d)});var nq=allN().length;
+  var html='<div class="qban"><div class="qlogo logo"></div><div style="flex:1;min-width:0"><div class="qtt">'+esc(b.title)+'</div><div class="qmeta">'+[esc(b.unit||''),(b.mins?b.mins+' phút':''),nq+' câu',(b.due?'Hạn '+vn(b.due):'')].filter(Boolean).join(' · ')+'</div>'+
+    '<div class="qchips">'+dg.map(function(d){return'<span>'+dIcon(d)+' '+esc(d)+'</span>'}).join('')+'</div></div></div>'+
+    '<div class="qtop qbar"><button class="btn sm" id="qx">✕</button><div class="qnav">'+G.map(function(g,i){return'<button data-gj="'+i+'" id="gj'+i+'">'+L[i]+'</button>'}).join('')+'</div><span class="qclock" id="qtm">⏱ 00:00'+(b.mins?' / '+b.mins+':00':'')+'</span><span class="qcnt" id="cnt"></span>'+
+    '<div class="prog" style="flex-basis:100%;margin-top:6px"><i id="pg" style="width:0"></i></div></div>'+
+    '<div class="qhow"><div><b>① Làm từng phần</b><span>Bấm chữ A, B, C… ở thanh trên để chuyển phần.</span></div><div><b>② Nộp 1 lần</b><span>Làm xong bấm «Nộp bài» ở cuối trang.</span></div><div><b>③ Xem kết quả</b><span>'+(b.due?'Đáp án và giải thích mở sau hạn '+vn(b.due)+'.':'Điểm, đáp án và giải thích hiện ngay.')+'</span></div></div>';
   if(c.ins)html+='<div class="card small" style="background:#FFFDF5">💡 '+esc(c.ins)+'</div>';
-  if(c.kind==='listen')html+='<div class="card" style="padding:10px;position:sticky;top:118px;z-index:9">'+audBox()+'</div>';
+  if(c.kind==='listen')html+='<div class="card" style="padding:10px;position:sticky;top:132px;z-index:9">'+audBox()+'</div>';
   html+='<div id="qz"></div><div class="card center"><button class="btn ora wide" id="sub" style="font-size:17px">Nộp bài ✓</button><div class="small" id="miss" style="margin-top:6px"></div></div>';
-  $('app').innerHTML=html;$('qx').onclick=function(){home()};drawQ();window.scrollTo(0,0);
+  $('app').innerHTML=html;$('qx').onclick=function(){clearInterval(S.qtk);home()};drawQ();window.scrollTo(0,0);
+  each('[data-gj]',function(x){x.onclick=function(){var e=$('grp'+x.dataset.gj);if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})}});
+  clearInterval(S.qtk);S.qtk=setInterval(function(){var e=$('qtm');if(!e||!S.bai)return clearInterval(S.qtk);var x=Math.round((Date.now()-S.t0)/1000);e.textContent='⏱ '+fmt2(x)+(b.mins?' / '+b.mins+':00':'');e.classList.toggle('over',!!b.mins&&x>b.mins*60)},1000);
   if(c.kind==='listen'&&c.audio)loadAud(c.audio).then(function(u){if(S.bai&&$('ap'))bindAud(u)}).catch(function(e){if($('apt'))$('apt').textContent='Không tải được file nghe: '+(e.message||e)})}
-function drawQ(){var c=S.bai.content,html='';
-  (c.groups||[]).forEach(function(g,gi){html+='<div class="card"><div class="gtitle">'+esc(g.title||('Phần '+(gi+1)))+'</div>'+(g.ins?'<div class="muted small">'+esc(g.ins)+'</div>':'')+(g.bank?'<div class="bank">'+g.bank.map(esc).join(' · ')+'</div>':'')+(g.passage?'<div class="passage">'+esc(g.passage)+'</div>':'');
-    (g.items||[]).forEach(function(it){html+='<div class="q" id="q'+esc(it.n)+'"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span class="qn" data-qn="'+esc(it.n)+'">'+esc(it.n)+'</span><div style="flex:1;min-width:0">'+qHtml(g,it,'q')+'</div></div></div>'});html+='</div>'});
+function fmt2(x){var m=Math.floor(x/60),s=x%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function drawQ(){var c=S.bai.content,html='',L='ABCDEFGHIJ';
+  (c.groups||[]).forEach(function(g,gi){var t=String(g.title||('Phần '+(gi+1))).replace(/^[A-Z]\.\s*/,'').replace(/^Part\s*\d+\s*[.:]\s*/i,''),n=(g.items||[]).length;
+    html+='<div class="card qgrp" id="grp'+gi+'"><div class="ghead"><span class="gico">'+dIcon(g.dang)+'</span><div style="flex:1;min-width:0"><div class="gpart">PART '+L[gi]+'. '+esc(t)+'</div><div class="gsub">'+esc(g.dang||'')+'</div></div><span class="gbadge">'+n+' câu</span></div><div class="gbody">'+
+      (g.ins?'<div class="gins">'+esc(g.ins)+'</div>':'')+(g.bank?'<div class="bank">'+g.bank.map(esc).join(' · ')+'</div>':'')+(g.passage?'<div class="passage">'+esc(g.passage)+'</div>':'');
+    (g.items||[]).forEach(function(it){html+='<div class="q" id="q'+esc(it.n)+'"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span class="qn" data-qn="'+esc(it.n)+'">'+esc(it.n)+'</span><div style="flex:1;min-width:0">'+qHtml(g,it,'q')+'</div></div></div>'});html+='</div></div>'});
   $('qz').innerHTML=html;bindQuiz(drawQ);count()}
 function count(){if(!S.bai||!S.bai.content||!$('cnt'))return;var all=allN(),d=all.filter(function(n){return String(S.ans[n]||'').trim()});
   $('cnt').textContent=d.length+'/'+all.length;$('pg').style.width=(d.length/Math.max(1,all.length)*100)+'%';
-  each('[data-qn]',function(x){x.classList.toggle('done',d.indexOf(x.dataset.qn)>=0)})}
+  each('[data-qn]',function(x){x.classList.toggle('done',d.indexOf(x.dataset.qn)>=0)});
+  (S.bai.content.groups||[]).forEach(function(g,i){var e=$('gj'+i);if(!e)return;var ns=(g.items||[]).map(function(it){return String(it.n)}),k=ns.filter(function(n){return d.indexOf(n)>=0}).length;e.classList.toggle('done',k===ns.length&&k>0);e.classList.toggle('part',k>0&&k<ns.length)})}
 function bindQuiz(re){
   each('[data-o]',function(b){b.onclick=function(){S.ans[b.dataset.o]=b.dataset.v;each('[data-o="'+b.dataset.o+'"]',function(x){x.classList.toggle('sel',x===b)});count()}});
   each('[data-i]',function(i){i.oninput=function(){S.ans[i.dataset.i]=i.value;count()}});
@@ -219,7 +243,7 @@ function bindQuiz(re){
   var sb=$('sub');if(sb)sb.onclick=function(){var miss=allN().filter(function(n){return!String(S.ans[n]||'').trim()});
     if(miss.length&&!S.force){$('miss').innerHTML='<b style="color:#C0392B">Còn '+miss.length+' câu chưa làm (câu '+miss.slice(0,6).join(', ')+(miss.length>6?'…':'')+').</b> <button class="btn sm" id="force">Vẫn nộp</button>';$('force').onclick=function(){S.force=1;sb.click();S.force=0};var el=$('q'+miss[0]);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});return}
     sb.disabled=true;sb.textContent='Đang nộp…';stopAud();call('submit',S.code,S.bai.id,S.ans,Math.round((Date.now()-S.t0)/1000),S.leaves).then(result).catch(function(e){sb.disabled=false;sb.textContent='Nộp bài ✓';err(e)})}}
-function result(r){if(!r.ok)return alertCard(r.msg);var b=S.bai,c=b.content;S.bai=null;
+function result(r){clearInterval(S.qtk);if(!r.ok)return alertCard(r.msg);var b=S.bai,c=b.content;S.bai=null;
   var pct=r.tot?Math.round(r.got/r.tot*100):0,stars=pct>=90?3:pct>=70?2:pct>=50?1:0,msg=['Cố lên! Đọc kỹ giải thích rồi làm lại nhé 💪','Khá rồi! Ôn lại câu sai nhé 🙂','Tốt lắm! 👏','Xuất sắc! 🎉'][stars];
   var st='';for(var i=0;i<3;i++)st+=i<stars?'⭐':'<span style="filter:grayscale(1);opacity:.3">⭐</span>';
   var html='<div class="card center"><div class="muted">'+esc(b.title)+' · lần '+r.lan+'</div>'+(r.hidden?'':ring(pct,130)+'<div class="stars">'+st+'</div>')+
