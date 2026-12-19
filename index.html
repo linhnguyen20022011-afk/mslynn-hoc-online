@@ -86,6 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid 
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px}.tabs button{flex:none;border-radius:20px;padding:8px 14px;background:#fff;border:1px solid var(--line);font-weight:800;color:var(--pur)}
 .tabs button.on{background:var(--pur);color:#fff}.badge{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:50}
+.wkday{font-weight:800;font-size:13px;color:var(--pur);margin:10px 0 2px;padding-top:6px;border-top:1px dashed #E6DFF2}.wkday.today{color:#D9534F}.wkrow{margin-top:6px;padding:6px 8px;border-radius:12px;background:#FBF9FE}.wkrow.lock{opacity:.6}.pill.g{background:#E3F6EC;color:#1E7F4F}
 </style></head><body>
 <header><div class="logo"></div><div><b id="hd">Ms.Lynn English</b><small id="hs">Học online</small></div><span class="sp"></span><button id="out" hidden>Thoát</button></header>
 <main id="app"></main><nav id="nav" hidden></nav>
@@ -151,14 +152,25 @@ function navView(){var h=S.home,L=lists();
   var t=[['hw','📌','Bài giao',todoOf(L.hw)],['tv','🧠','Từ vựng',ltDue().length],['nghe','🎧','Listening',todoOf(L.nghe)||L.nghe.filter(function(b){return!b.tries}).length],['sh','🎙️','Shadowing',todoOf(L.sh)||L.sh.filter(function(b){return!b.tries}).length],['ex','📚','Luyện thêm',0],['rv','🔁','Ôn sai',h.mistakes],['pg','📈','Tiến bộ',0]];
   $('nav').innerHTML=t.map(function(x){return'<button class="'+(S.tab===x[0]?'on':'')+'" data-t="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+(x[3]?'<span class="bd">'+x[3]+'</span>':'')+'</button>'}).join('');$('nav').hidden=false;
   each('[data-t]',function(b){b.onclick=function(){S.tab=b.dataset.t;home();window.scrollTo(0,0)}})}
+function weekCal(all,soon,t){
+  var TH=['CN','T2','T3','T4','T5','T6','T7'],end=new Date(new Date(t).getTime()+7*864e5).toISOString().slice(0,10);
+  var it=all.filter(function(b){return b.due&&b.due>=t&&b.due<=end}).map(function(b){return{b:b,st:b.tries?'ok':'todo'}})
+    .concat(soon.filter(function(b){return b.due<=end}).map(function(b){return{b:b,st:'lock'}}));
+  if(!it.length)return'';
+  it.sort(function(x,y){return x.b.due<y.b.due?-1:x.b.due>y.b.due?1:0});
+  var html='<div class="card"><div class="gtitle">📅 Lịch bài 7 ngày tới</div><div class="small muted" style="margin:-4px 0 6px">Mỗi ngày làm đúng bài của ngày đó; bài 🔒 sẽ mở vào ngày ghi bên cạnh.</div>',last='';
+  it.forEach(function(x){var b=x.b,k=KIND[b.kind]||KIND.practice,d=new Date(b.due),dl=Math.round((d-new Date(t))/864e5);
+    if(b.due!==last){last=b.due;html+='<div class="wkday'+(dl===0?' today':'')+'">⏰ Hạn '+TH[d.getDay()]+' '+vn(b.due)+(dl===0?' (hôm nay)':dl===1?' (ngày mai)':'')+'</div>'}
+    var pill=x.st==='ok'?'<span class="pill g">✅ Đã nộp</span>':x.st==='lock'?'<span class="pill">🔒 Mở '+vn(b.open)+'</span>':'<span class="pill '+(dl<=0?'r':dl===1?'y':'p')+'">Hạn '+vn(b.due)+'</span>';
+    html+='<div class="row wkrow'+(x.st==='lock'?' lock':'')+'" style="flex-wrap:nowrap"'+(x.st==='todo'?' data-go="'+cat(b)+'"':'')+'><span style="font-size:18px">'+k[0]+'</span><span style="flex:1;min-width:0" class="small"><b>'+esc(b.title)+'</b>'+(b.n?' · '+b.n+' câu':'')+'</span>'+pill+'</div>'});
+  return html+'</div>'}
 function home(){stopAud();S.bai=null;var h=S.home,L=lists();navView();
   var all=L.hw.concat(L.nghe,L.sh,L.cb,L.nc),todo=todoOf(all),done=all.filter(function(b){return b.tries}).length;
   var name=(S.st.name||'').split(' ').slice(-1)[0],t=h.today;
   var dueList=all.filter(function(b){return b.due&&!b.tries&&b.due>=t}).sort(function(a,b){return a.due<b.due?-1:1});
   var hero='<div class="card hero"><h2>Chào '+esc(name)+'! 👋</h2><div class="muted">'+(todo?'Em còn '+todo+' bài cô giao cần nộp. Cố lên nhé!':'Em đã xong bài được giao. Luyện thêm cho giỏi hơn nhé! 🌟')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+todo+'</b><span>Bài cần nộp</span></div><div class="stat"><b>'+done+'</b><span>Bài đã làm</span></div><div class="stat"><b>'+h.mistakes+'</b><span>Câu cần ôn</span></div></div></div>'+
-    (dueList.length?'<div class="card"><div class="gtitle">⏰ Hạn nộp sắp tới</div>'+dueList.map(function(b){var k=KIND[b.kind]||KIND.practice,dl=Math.round((new Date(b.due)-new Date(t))/864e5);
-      return'<div class="row" style="margin-top:8px;flex-wrap:nowrap" data-go="'+cat(b)+'"><span style="font-size:20px">'+k[0]+'</span><span style="flex:1;min-width:0" class="small"><b>'+esc(b.title)+'</b></span><span class="pill '+(dl<=1?'r':dl<=3?'y':'p')+'">'+(dl<=0?'Hôm nay':dl===1?'Ngày mai':'Còn '+dl+' ngày')+' · '+vn(b.due)+'</span></div>'}).join('')+'</div>':'');
+    weekCal(all,h.soon||[],t);
   $('app').innerHTML=(S.tab==='hw'?hero:'')+'<div id="tb"></div>';
   each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;S.tab=c==='cb'||c==='nc'?'ex':c;home()}});
   if(S.tab==='hw')listView(L.hw,'📭','Chưa có bài tập về nhà.','📌 Bài tập về nhà','Làm 1 lần, nộp trước hạn. Sau hạn em xem đáp án và làm lại được.');
