@@ -127,6 +127,7 @@ main.rd{max-width:880px}
 }
 @media(min-width:900px) and (max-width:1220px){header{padding:0 16px;gap:8px}nav{padding-left:8px;margin-left:2px;overflow-x:auto}nav button{padding:8px 9px;font-size:13px;gap:4px}header small{display:none}}
 @media(max-width:899px){.land .feat{display:none}}
+u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--ora);font-weight:800}
 </style></head><body>
 <header><div class="logo"></div><div><b id="hd">Ms.Lynn English</b><small id="hs">Học online</small></div><nav id="nav" hidden></nav><span class="sp"></span><button id="out" hidden>Thoát</button></header>
 <main id="app"></main><footer class="ft"><div><b>Ms.Lynn English</b> · Together we can!</div><div class="small">Học online lớp Ms.Lynn · Bài luyện mỗi ngày, cô theo dõi tiến bộ của em.</div></footer>
@@ -135,7 +136,7 @@ var S={code:localStorage.getItem('ml_code')||'',st:null,home:null,tab:'hw',bai:n
 var KIND={vocab:['🧠','#B7791F','#FFF1C9','Từ vựng'],practice:['📝','#6B5B95','#E9E3F5','Bài tập'],listen:['🎧','#1A8C8C','#DDF3F1','Nghe'],shadow:['🎙️','#E0663F','#FDE3D9','Shadowing']};
 var $=function(id){return document.getElementById(id)};
 function each(sel,f){[].forEach.call(document.querySelectorAll(sel),f)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/&lt;(\/?)u&gt;/g,'<$1u>')}
 function vn(d){return d?d.split('-').reverse().slice(0,2).join('/'):''}
 var API=window.ML_API||'';
 function call(fn){var a=[].slice.call(arguments,1);if(API)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);return j.r});return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){no(e)})[fn].apply(null,a)})}
