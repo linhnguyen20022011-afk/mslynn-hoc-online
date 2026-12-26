@@ -95,6 +95,7 @@ nav .bd{position:absolute;top:0;right:18%;background:var(--red);color:#fff;borde
 .lstep.lk{opacity:.6;cursor:default;background:#f7f5fb}.lic{font-size:30px;width:44px;text-align:center}.lbd{flex:1;min-width:0}.lnm{font-weight:900}.lst{margin-top:3px}.gs{filter:grayscale(1);opacity:.3}
 .lgo{white-space:nowrap;padding:8px 14px}.pill.lvp{background:#EFEAFB;color:#6B5B95}
 .lboard .lrow{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #f0ecf7}.lboard .lrow.me{background:#FFF4E8;border-radius:10px}.lrk{width:28px;text-align:center;font-weight:900}.lnm2{flex:1;font-weight:700}
+.lchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.lchip{border:2px solid #E6DFF2;background:#fff;border-radius:20px;padding:8px 14px;font-weight:800;color:#6B5B95;cursor:pointer}.lchip.on{background:#6B5B95;color:#fff;border-color:#6B5B95}
 .lres{text-align:center;border-radius:16px}.lres b{display:block;font-size:18px}.lres span{display:block;margin-top:4px}.lres.ok{background:#EAF8EF;border:2px solid #9ED9B5}.lres.no{background:#FFF4E8;border:2px solid #F7C9A8}
 .qgrp{padding:0;overflow:hidden}.ghead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,var(--pur),var(--pur2));color:#fff}.gico{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
 .gpart{font-weight:900;font-size:15px;line-height:1.25}.gsub{font-size:12px;opacity:.9}.gbadge{flex:none;background:#fff;color:var(--pur);font-weight:900;font-size:12px;border-radius:999px;padding:4px 10px}.gbody{padding:12px 14px}.gins{background:#F6F2FC;border-left:4px solid var(--pur2);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;margin-bottom:6px}
@@ -407,7 +408,8 @@ function mastery(b){var o=ltGet();return Object.keys(o).filter(function(k){retur
 
 // --- danh sách bộ từ ---
 function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.ladder.set;(sets[k]=sets[k]||[]).push(b)});
-  var out='';Object.keys(sets).forEach(function(k){var st=sets[k].sort(function(a,b){return a.ladder.step-b.ladder.step}),L0=st[0].ladder,need=L0.need||70;
+  var keys=Object.keys(sets).sort();if(!S.lset||!sets[S.lset])S.lset=keys[keys.length-1];
+  var out=keys.length>1?'<div class="lchips">'+keys.map(function(k){var L0=sets[k][0].ladder;return '<button class="lchip'+(k===S.lset?' on':'')+'" data-ls="'+esc(k)+'">🏔️ '+esc((L0.setName||k).replace(/ – .*/,''))+'</button>'}).join('')+'</div>':'';[S.lset].forEach(function(k){var st=sets[k].sort(function(a,b){return a.ladder.step-b.ladder.step}),L0=st[0].ladder,need=L0.need||70;
     var pass=st.filter(function(b){return b.best!=null&&b.best>=need}).length,stars=0;st.forEach(function(b){var f=b.first!=null?b.first:b.best;stars+=f==null?0:f>=90?3:f>=70?2:f>=50?1:0});
     var badge=pass>=st.length?'🏆':pass>=4?'🥇':pass>=3?'🥈':pass>=1?'🥉':'🎒';
     out+='<div class="card lhero"><div class="lh-t">🏔️ '+esc(L0.setName||'Thử thách')+'</div><div class="lh-s">Vượt từng bậc · đạt từ '+need+'% để mở bậc tiếp theo · làm lại bao nhiêu lần cũng được</div>'+
@@ -423,6 +425,7 @@ function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.
     else out+='<div class="card small muted">🏅 Bảng vinh danh lớp sẽ hiện khi các bạn bắt đầu leo. Em hãy là người đầu tiên!</div>';
   });
   $('tb').innerHTML=out;each('[data-lb]',function(d){d.onclick=function(){openBai(d.dataset.lb)}});
+  each('[data-ls]',function(d){d.onclick=function(){S.lset=d.dataset.ls;ladderView(list)}});
 }
 function vocabList(L){var due=ltDue(),xp=+(localStorage.getItem('ml_xp_'+S.code)||0),stk=streak();
   $('tb').innerHTML='<div class="sec">🧠 Từ vựng</div><div class="card hero" style="padding:14px"><div class="stats" style="margin-top:0"><div class="stat"><b>🔥 '+stk+'</b><span>Ngày liên tiếp</span></div><div class="stat"><b>⭐ '+xp+'</b><span>Điểm</span></div><div class="stat"><b>'+due.length+'</b><span>Từ cần ôn</span></div></div>'+
