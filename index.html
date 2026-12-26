@@ -149,7 +149,7 @@ function lists(){var h=S.home,all=(h.assigned||[]).concat(h.extra||[]),L={hw:[],
   ['nghe','sh'].forEach(function(k){L[k].sort(function(a,b){return(a.due||'9')<(b.due||'9')?-1:1})});return L}
 function todoOf(list){var t=S.home.today;return list.filter(function(b){return b.due&&!b.tries&&b.due>=t}).length}
 function navView(){var h=S.home,L=lists();
-  var t=[['hw','📌','Bài giao',todoOf(L.hw)],['tv','🧠','Từ vựng',ltDue().length],['nghe','🎧','Listening',todoOf(L.nghe)||L.nghe.filter(function(b){return!b.tries}).length],['sh','🎙️','Shadowing',todoOf(L.sh)||L.sh.filter(function(b){return!b.tries}).length],['ex','📚','Luyện thêm',0],['rv','🔁','Ôn sai',h.mistakes],['pg','📈','Tiến bộ',0]];
+  var t=[['hw','📌','Bài giao',todoOf(L.hw)],['tv','🧠','Từ vựng',ltDue().length],['nghe','🎧','Listening',todoOf(L.nghe)||L.nghe.filter(function(b){return!b.tries}).length],['sh','🎙️','Shadowing',todoOf(L.sh)||L.sh.filter(function(b){return!b.tries}).length],['un','🗂️','Theo Unit',0],['rv','🔁','Ôn sai',h.mistakes],['pg','📈','Tiến bộ',0]];
   $('nav').innerHTML=t.map(function(x){return'<button class="'+(S.tab===x[0]?'on':'')+'" data-t="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+(x[3]?'<span class="bd">'+x[3]+'</span>':'')+'</button>'}).join('');$('nav').hidden=false;
   each('[data-t]',function(b){b.onclick=function(){S.tab=b.dataset.t;home();window.scrollTo(0,0)}})}
 function weekCal(all,soon,t){
@@ -172,11 +172,11 @@ function home(){stopAud();S.bai=null;var h=S.home,L=lists();navView();
     '<div class="stats"><div class="stat"><b>'+todo+'</b><span>Bài cần nộp</span></div><div class="stat"><b>'+done+'</b><span>Bài đã làm</span></div><div class="stat"><b>'+h.mistakes+'</b><span>Câu cần ôn</span></div></div></div>'+
     weekCal(all,h.soon||[],t);
   $('app').innerHTML=(S.tab==='hw'?hero:'')+'<div id="tb"></div>';
-  each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;S.tab=c==='cb'||c==='nc'?'ex':c;home()}});
+  each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;S.tab=c==='cb'||c==='nc'?'un':c;home()}});
   if(S.tab==='hw')listView(L.hw,'📭','Chưa có bài tập về nhà.','📌 Bài tập về nhà','Làm 1 lần, nộp trước hạn. Sau hạn em xem đáp án và làm lại được.');
   else if(S.tab==='nghe')listView(L.nghe,'🎧','Chưa có bài nghe.','🎧 Listening','Nghe nhiều lần, chỉnh tốc độ được. Bài có hạn: nộp 1 lần, sau hạn xem lời bài nghe.');
   else if(S.tab==='sh')listView(L.sh,'🎙️','Chưa có bài shadowing.','🎙️ Shadowing','Nghe – nhại – che chữ – ghi âm gửi cô. Trước hạn em gửi lại được nhiều lần, cô chấm bài mới nhất.');
-  else if(S.tab==='ex')exView(L);
+  else if(S.tab==='ex'||S.tab==='un')unitView();
   else if(S.tab==='tv')vocabList(L);
   else if(S.tab==='rv')reviewView();else progressView(S.code,$('tb'))}
 function exView(L){S.lv=S.lv||'cb';var lv=S.lv,cnt=function(l){return l.filter(function(b){return b.tries}).length+'/'+l.length};
@@ -514,5 +514,30 @@ function gvOverview(r){var hw=r.hw,t=r.today,due=hw.filter(function(h){return h.
       '<tr id="sd'+i+'" hidden><td colspan="5" class="l small" style="background:#FBF9FE">'+(x.strong.length?x.strong.map(function(y){return chip(y,'#E3F4EA')}).join(''):'')+(x.weak.length?x.weak.map(function(y){return chip(y,'#FBE3DF')}).join(''):'')+'<div style="margin-top:6px;columns:2;column-gap:18px">'+due.slice().reverse().map(function(h){var y=x.s.hw[hw.indexOf(h)];return'<div style="break-inside:avoid;padding:2px 0">'+(y?(y.pct!=null?'<b style="color:'+(y.pct>=80?'#1E8A5F':y.pct>=50?'#B7791F':'#C0392B')+'">'+y.pct+'%</b>':'✓'):'❌ chưa nộp')+' · '+esc(h.title)+'</div>'}).join('')+'</div></td></tr>'}).join('')+'</table>'+
     '<div class="small muted" style="margin-top:6px">Mạnh = dạng bài đúng từ 80%, cần ôn = dưới 65% (tính trên mọi bài em đã làm, mỗi dạng từ 2 câu). Bài nói và bài viết máy tự chấm, cô xem ở tab «Máy đã chấm».</div></div>';
   return h}
+
+// ===== Bài luyện theo Unit (26/12): Unit → kỹ năng → cơ bản / nâng cao =====
+var SKL=[['tv','🧠','Từ vựng','#FFF1C9'],['np','✏️','Ngữ pháp','#EEF0FF'],['nghe','🎧','Nghe','#DFF3F1'],['noi','💬','Nói','#FDE3D9'],['sh','🎙️','Shadowing','#FCE7F3'],['th','📚','Đề tổng hợp','#E3F4EA']];
+function uskl(b){var m,id=b.id;
+  if(m=id.match(/^L7-U(\d+)-(TV|NP|NGHE|NOI|SH)-(CB|NC)$/))return{u:+m[1],sk:m[2].toLowerCase(),lv:m[3]==='CB'?'cb':'nc'};
+  if(m=id.match(/^L7-TV-U(\d+)/))return{u:+m[1],sk:'tv',lv:'cb'};
+  if(m=id.match(/^L7-U(\d+)-NGHE\d/))return{u:+m[1],sk:'nghe',lv:'cb'};
+  if(m=id.match(/^L7-U(\d+)-SHADOW\d/))return{u:+m[1],sk:'sh',lv:'cb'};
+  if(m=id.match(/^L7-LT-U(\d+)/))return{u:+m[1],sk:'th',lv:'cb'};
+  if(m=id.match(/^L7-NC-U(\d+)/))return{u:+m[1],sk:'th',lv:'nc'};return null}
+var UNAME={1:'Hobbies',2:'Healthy living',3:'Community service',4:'Music and arts',5:'Food and drink',6:'A visit to a school'};
+function unitView(){var h=S.home,all=(h.assigned||[]).concat(h.extra||[]),M={};
+  all.forEach(function(b){var x=uskl(b);if(!x)return;(M[x.u]=M[x.u]||{});(M[x.u][x.sk]=M[x.u][x.sk]||{cb:[],nc:[]})[x.lv].push(b)});
+  var us=Object.keys(M).map(Number).sort(function(a,b){return b-a});if(!us.length){$('tb').innerHTML='<div class="card empty"><div>🗂️</div>Chưa có bài.</div>';return}
+  if(!S.un||!M[S.un])S.un=us[0];var U=M[S.un];
+  var cnt=function(l){return l.filter(function(b){return b.tries||(b.kind==='vocab'&&mastery(b))}).length};
+  var html='<div class="sec">🗂️ Luyện theo Unit</div><div class="steps" style="margin:8px 0;flex-wrap:wrap">'+us.slice().sort(function(a,b){return a-b}).map(function(u){return'<button data-un="'+u+'" class="'+(u===S.un?'on':'')+'">Unit '+u+'</button>'}).join('')+'</div>'+
+    '<div class="card hero" style="padding:12px"><b>Unit '+S.un+' · '+esc(UNAME[S.un]||'')+'</b><div class="small muted">Mỗi kỹ năng có 🌱 Cơ bản (ôn chắc) và 🚀 Nâng cao (cho em khá giỏi). Làm Cơ bản trước rồi lên Nâng cao.</div></div>';
+  SKL.forEach(function(k){var g=U[k[0]];if(!g)return;
+    html+='<div class="card"><div class="ex"><div class="ico" style="background:'+k[3]+'">'+k[1]+'</div><div style="flex:1"><div class="tt">'+k[2]+'</div><div class="mt">🌱 '+cnt(g.cb)+'/'+g.cb.length+' · 🚀 '+cnt(g.nc)+'/'+g.nc.length+' bài đã làm</div></div></div>'+
+      ['cb','nc'].map(function(lv){return g[lv].length?'<div class="small" style="margin:8px 0 2px;font-weight:700">'+(lv==='cb'?'🌱 Cơ bản':'🚀 Nâng cao')+'</div>'+g[lv].map(function(b){var done=b.tries||(b.kind==='vocab'&&mastery(b));
+        return'<button class="btn '+(done?'':(lv==='cb'?'pri':'ora'))+' wide" style="margin-top:6px;justify-content:space-between;text-align:left" data-'+(b.kind==='vocab'?'v':'b')+'="'+esc(b.id)+'"><span>'+esc(b.title.replace(/ · Unit \d+.*$/,'').replace(/^Từ vựng Unit \d+ · /,''))+(b.due&&b.due>=h.today&&!b.tries?' · hạn '+vn(b.due):'')+'</span><span>'+(b.kind==='shadow'?(b.tries?(b.pending?'⏳':'✓ '+Math.round(b.best/10)+'/10'):'→'):b.kind==='vocab'?(b.tries?'✓ '+b.best+'%':'→'):(b.tries?'✓ '+b.best+'%':'→'))+'</span></button>'}).join(''):''}).join('')+'</div>'});
+  $('tb').innerHTML=html;
+  each('[data-un]',function(b){b.onclick=function(){S.un=+b.dataset.un;unitView()}});
+  each('[data-b]',function(b){b.onclick=function(){openBai(b.dataset.b)}});each('[data-v]',function(x){x.onclick=function(){vOpen(x.dataset.v)}})}
 start();
 </script></body></html>
