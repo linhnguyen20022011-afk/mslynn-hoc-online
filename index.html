@@ -87,9 +87,49 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid 
 .tabs button.on{background:var(--pur);color:#fff}.badge{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:50}
 .wkday{font-weight:800;font-size:13px;color:var(--pur);margin:10px 0 2px;padding-top:6px;border-top:1px dashed #E6DFF2}.wkday.today{color:#D9534F}.wkrow{margin-top:6px;padding:6px 8px;border-radius:12px;background:#FBF9FE}.wkrow.lock{opacity:.6}.pill.g{background:#E3F6EC;color:#1E7F4F}
+
+.ft{display:none}
+.grid{display:block}
+@media(min-width:900px){
+body{font-size:16.5px}
+body:before{width:520px;height:520px;right:-180px;top:-160px}body:after{width:420px;height:420px;left:-160px;bottom:-80px}
+header{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);color:var(--ink);height:70px;padding:0 max(28px,calc((100vw - 1200px)/2));gap:14px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(107,91,149,.06)}
+header .logo{width:46px;height:46px;box-shadow:0 0 0 2px var(--lav)}
+header b{color:var(--pur);font-size:18px;white-space:nowrap}header small{white-space:nowrap}header small{color:var(--mut);opacity:1}
+header>.sp{flex:1}
+header button#out{background:var(--lav);color:var(--pur)}
+nav{position:static;display:flex;justify-content:flex-start;gap:2px;background:none;border:0;box-shadow:none;padding:0 0 0 18px;margin-left:8px;border-left:1px solid var(--line)}
+nav button{flex:none;display:flex;align-items:center;gap:6px;font-size:14.5px;padding:9px 13px;border-radius:999px;color:#5d5874;cursor:pointer;transition:background .15s,color .15s}
+nav button i{display:inline;font-size:17px}
+nav button:hover{background:#F4F0FA;color:var(--pur)}
+nav button.on{background:var(--pur);color:#fff;box-shadow:0 4px 12px rgba(107,91,149,.28)}
+nav .bd{position:static;margin-left:2px;font-size:11px;padding:1px 6px}
+main{max-width:1200px;padding:26px 28px 40px}
+main.rd{max-width:880px}
+.qtop{top:70px}
+.card{border-radius:20px;padding:18px 20px}
+.btn{transition:transform .08s,box-shadow .15s,filter .15s}.btn:hover{filter:brightness(1.04);box-shadow:0 6px 16px rgba(107,91,149,.22)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:12px}
+.grid>.card{margin:0;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.grid>.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(107,91,149,.16)}
+.grid>.card>.btn.wide{margin-top:auto!important}
+.grid>.card>.ex{margin-bottom:12px}
+.top2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.top2>.card{margin:0}
+.hero{padding:28px 30px}.hero h2{font-size:30px}.hero .muted{font-size:16px}
+.stats{gap:14px;margin-top:20px}.stat{padding:14px 8px}.stat b{font-size:32px}.stat span{font-size:13.5px}
+.sec{font-size:22px;margin:28px 4px 4px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;margin-top:14px}.ugrid>.card{margin:0}
+.land{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center;min-height:calc(100vh - 220px)}
+.land .hero{margin:0!important;text-align:left;padding:40px}.land .hero .biglogo{margin:0 0 14px!important}.land .hero h2{font-size:38px}
+.land .feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.land .feat div{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:14.5px}
+.ft{display:block;text-align:center;color:var(--mut);padding:26px 16px 34px;border-top:1px solid var(--line);margin-top:30px;background:rgba(255,255,255,.5)}.ft b{color:var(--pur)}
+}
+@media(min-width:900px) and (max-width:1220px){header{padding:0 16px;gap:8px}nav{padding-left:8px;margin-left:2px;overflow-x:auto}nav button{padding:8px 9px;font-size:13px;gap:4px}header small{display:none}}
+@media(max-width:899px){.land .feat{display:none}}
 </style></head><body>
-<header><div class="logo"></div><div><b id="hd">Ms.Lynn English</b><small id="hs">Học online</small></div><span class="sp"></span><button id="out" hidden>Thoát</button></header>
-<main id="app"></main><nav id="nav" hidden></nav>
+<header><div class="logo"></div><div><b id="hd">Ms.Lynn English</b><small id="hs">Học online</small></div><nav id="nav" hidden></nav><span class="sp"></span><button id="out" hidden>Thoát</button></header>
+<main id="app"></main><footer class="ft"><div><b>Ms.Lynn English</b> · Together we can!</div><div class="small">Học online lớp Ms.Lynn · Bài luyện mỗi ngày, cô theo dõi tiến bộ của em.</div></footer>
 <script>
 var S={code:localStorage.getItem('ml_code')||'',st:null,home:null,tab:'hw',bai:null,ans:{},t0:0,leaves:0,pin:sessionStorage.getItem('ml_pin')||'',gv:null,gtab:'ov',gcls:'',aud:{},player:null,plays:0};
 var KIND={vocab:['🧠','#B7791F','#FFF1C9','Từ vựng'],practice:['📝','#6B5B95','#E9E3F5','Bài tập'],listen:['🎧','#1A8C8C','#DDF3F1','Nghe'],shadow:['🎙️','#E0663F','#FDE3D9','Shadowing']};
@@ -134,11 +174,11 @@ function start(){stopAud();micOff();$('out').hidden=!(S.code||S.pin);$('nav').hi
   if(!S.code)return loginView();
   busy();call('login',S.code).then(function(r){if(!r.ok){localStorage.removeItem('ml_code');S.code='';return loginView(r.msg)}S.st=r.st;S.home=r.home;$('hs').textContent=r.st.name+' · '+r.st.cls;$('out').hidden=false;home()}).catch(err)}
 function loginView(msg){$('hs').textContent='Học online';
-  $('app').innerHTML='<div class="card hero center" style="margin-top:22px"><div class="biglogo logo" style="width:112px;height:112px"></div><h2>Chào em!</h2><div class="muted">Học tiếng Anh mỗi ngày cùng Ms.Lynn</div></div>'+
+  $('app').innerHTML='<div class="land"><div class="card hero center" style="margin-top:22px"><div class="biglogo logo" style="width:112px;height:112px"></div><h2>Chào em!</h2><div class="muted">Học tiếng Anh mỗi ngày cùng Ms.Lynn</div><div class="feat"><div>📌 Bài tập về nhà theo từng buổi</div><div>🗂️ Luyện theo Unit: Cơ bản & Nâng cao</div><div>🎧 Nghe · 🎙️ Nói · Shadowing</div><div>📈 Xem tiến bộ của mình</div></div></div><div>'+
   '<div class="card"><b>Nhập mã học sinh</b><div class="muted small" style="margin-bottom:8px">Mã cô gửi qua Zalo. Phụ huynh dùng mã của con để xem kết quả.</div>'+
   (msg?'<p class="pill r">'+esc(msg)+'</p>':'')+'<input id="code" type="text" placeholder="VD: K7AB3D" autocapitalize="characters" style="text-transform:uppercase;font-size:22px;letter-spacing:3px;text-align:center;font-weight:800">'+
   '<p><button class="btn pri wide" id="go">Vào học →</button></p><div class="small muted">💡 Bấm Chia sẻ → «Thêm vào MH chính» để có biểu tượng app trên điện thoại.</div></div>'+
-  '<p class="center small"><a href="#gv" onclick="setTimeout(start,0)" style="color:#7a7690">Trang giáo viên</a></p>';
+  '<p class="center small"><a href="#gv" onclick="setTimeout(start,0)" style="color:#7a7690">Trang giáo viên</a></p></div></div>';
   $('go').onclick=function(){var c=$('code').value.trim().toUpperCase();if(!c)return;S.code=c;localStorage.setItem('ml_code',c);start()};
   $('code').onkeydown=function(e){if(e.key==='Enter')$('go').click()}}
 
@@ -171,7 +211,7 @@ function home(){stopAud();S.bai=null;var h=S.home,L=lists();navView();
   var hero='<div class="card hero"><h2>Chào '+esc(name)+'! 👋</h2><div class="muted">'+(todo?'Em còn '+todo+' bài cô giao cần nộp. Cố lên nhé!':'Em đã xong bài được giao. Luyện thêm cho giỏi hơn nhé! 🌟')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+todo+'</b><span>Bài cần nộp</span></div><div class="stat"><b>'+done+'</b><span>Bài đã làm</span></div><div class="stat"><b>'+h.mistakes+'</b><span>Câu cần ôn</span></div></div></div>'+
     weekCal(all,h.soon||[],t);
-  $('app').innerHTML=(S.tab==='hw'?hero:'')+'<div id="tb"></div>';
+  $('app').className='';$('app').innerHTML=(S.tab==='hw'?'<div class="top2">'+hero+(weekCal(all,h.soon||[],t)?'':'<div></div>')+'</div>':'')+'<div id="tb"></div>';
   each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;S.tab=c==='cb'||c==='nc'?'un':c;home()}});
   if(S.tab==='hw')listView(L.hw,'📭','Chưa có bài tập về nhà.','📌 Bài tập về nhà','Làm 1 lần, nộp trước hạn. Sau hạn em xem đáp án và làm lại được.');
   else if(S.tab==='nghe')listView(L.nghe,'🎧','Chưa có bài nghe.','🎧 Listening','Nghe nhiều lần, chỉnh tốc độ được. Bài có hạn: nộp 1 lần, sau hạn xem lời bài nghe.');
@@ -193,9 +233,9 @@ function itemCard(b){var t=S.home.today,k=KIND[b.kind]||KIND.practice,st;
   return'<div class="card"><div class="ex"><div class="ico" style="background:'+k[2]+'">'+k[0]+'</div><div style="flex:1;min-width:0"><div class="tt">'+esc(b.title)+'</div><div class="mt">'+esc(b.unit||'')+' · '+meta+'</div><div style="margin-top:5px">'+st+'</div></div></div>'+
     '<button class="btn '+(b.tries?'':(b.kind==='shadow'?'ora':b.kind==='listen'?'teal':'pri'))+' wide" style="margin-top:10px" data-b="'+esc(b.id)+'">'+lab+' →</button></div>'}
 function listView(list,ic,empty,title,sub){
-  $('tb').innerHTML='<div class="sec">'+title+'</div>'+(sub?'<div class="muted small" style="margin:0 4px">'+sub+'</div>':'')+(list.length?list.map(itemCard).join(''):'<div class="card empty"><div>'+ic+'</div>'+empty+'</div>');
+  $('tb').innerHTML='<div class="sec">'+title+'</div>'+(sub?'<div class="muted small" style="margin:0 4px">'+sub+'</div>':'')+(list.length?'<div class="grid">'+list.map(itemCard).join('')+'</div>':'<div class="card empty"><div>'+ic+'</div>'+empty+'</div>');
   each('[data-b]',function(b){b.onclick=function(){openBai(b.dataset.b)}})}
-function openBai(id){busy();$('nav').hidden=true;call('getBai',S.code,id).then(function(r){if(!r.ok){alertCard(r.msg);return}S.bai=r.bai;S.ans={};S.t0=Date.now();S.leaves=0;
+function openBai(id){busy();$('nav').hidden=true;$('app').className='rd';call('getBai',S.code,id).then(function(r){if(!r.ok){alertCard(r.msg);return}S.bai=r.bai;S.ans={};S.t0=Date.now();S.leaves=0;
   if((r.bai.content||{}).kind==='shadow')return shadowView();quiz()}).catch(err)}
 function alertCard(m){$('app').innerHTML='<div class="card center"><div style="font-size:40px">🔒</div>'+esc(m)+'<p><button class="btn" onclick="home()">← Quay lại</button></p></div>'}
 
@@ -344,7 +384,7 @@ function vocabList(L){var due=ltDue(),xp=+(localStorage.getItem('ml_xp_'+S.code)
       '<div class="prog" style="margin-top:6px"><i style="width:'+(n?Math.round(m/n*100):0)+'%"></i></div><div class="small muted" style="margin-top:3px">Đã nhớ chắc '+m+'/'+n+' từ · trò chơi '+st+'/6'+(b.tries?' · Kiểm tra '+b.best+'%':'')+'</div></div></div>'+
       '<button class="btn '+(st?'':'pri')+' wide" style="margin-top:10px" data-v="'+esc(b.id)+'">'+(st?'Học tiếp':'Bắt đầu học')+' →</button></div>'}).join(''):'<div class="card empty"><div>🧠</div>Chưa có bộ từ.</div>';
   each('[data-v]',function(x){x.onclick=function(){vOpen(x.dataset.v)}})}
-function vOpen(id){busy();$('nav').hidden=true;call('getBai',S.code,id).then(function(r){if(!r.ok)return alertCard(r.msg);S.vb={id:r.bai.id,title:r.bai.title,words:r.bai.content.words||[],bai:r.bai};vMenu()}).catch(err)}
+function vOpen(id){busy();$('nav').hidden=true;$('app').className='rd';call('getBai',S.code,id).then(function(r){if(!r.ok)return alertCard(r.msg);S.vb={id:r.bai.id,title:r.bai.title,words:r.bai.content.words||[],bai:r.bai};vMenu()}).catch(err)}
 function vMenu(){micOff();speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();var b=S.vb;
   $('app').innerHTML='<div class="row" style="margin:6px 0 10px;flex-wrap:nowrap"><button class="btn sm" id="vx">✕</button><b style="flex:1">🧠 '+esc(b.title)+'</b></div>'+
     '<div class="card small muted">Làm lần lượt từ 1 đến 6 rồi Kiểm tra. Mỗi trò xong được ⭐ theo số câu đúng ngay lần đầu.</div>'+
@@ -531,12 +571,12 @@ function unitView(){var h=S.home,all=(h.assigned||[]).concat(h.extra||[]),M={};
   if(!S.un||!M[S.un])S.un=us[0];var U=M[S.un];
   var cnt=function(l){return l.filter(function(b){return b.tries||(b.kind==='vocab'&&mastery(b))}).length};
   var html='<div class="sec">🗂️ Luyện theo Unit</div><div class="steps" style="margin:8px 0;flex-wrap:wrap">'+us.slice().sort(function(a,b){return a-b}).map(function(u){return'<button data-un="'+u+'" class="'+(u===S.un?'on':'')+'">Unit '+u+'</button>'}).join('')+'</div>'+
-    '<div class="card hero" style="padding:12px"><b>Unit '+S.un+' · '+esc(UNAME[S.un]||'')+'</b><div class="small muted">Mỗi kỹ năng có 🌱 Cơ bản (ôn chắc) và 🚀 Nâng cao (cho em khá giỏi). Làm Cơ bản trước rồi lên Nâng cao.</div></div>';
+    '<div class="card hero" style="padding:12px"><b>Unit '+S.un+' · '+esc(UNAME[S.un]||'')+'</b><div class="small muted">Mỗi kỹ năng có 🌱 Cơ bản (ôn chắc) và 🚀 Nâng cao (cho em khá giỏi). Làm Cơ bản trước rồi lên Nâng cao.</div></div><div class="ugrid">';
   SKL.forEach(function(k){var g=U[k[0]];if(!g)return;
     html+='<div class="card"><div class="ex"><div class="ico" style="background:'+k[3]+'">'+k[1]+'</div><div style="flex:1"><div class="tt">'+k[2]+'</div><div class="mt">🌱 '+cnt(g.cb)+'/'+g.cb.length+' · 🚀 '+cnt(g.nc)+'/'+g.nc.length+' bài đã làm</div></div></div>'+
       ['cb','nc'].map(function(lv){return g[lv].length?'<div class="small" style="margin:8px 0 2px;font-weight:700">'+(lv==='cb'?'🌱 Cơ bản':'🚀 Nâng cao')+'</div>'+g[lv].map(function(b){var done=b.tries||(b.kind==='vocab'&&mastery(b));
         return'<button class="btn '+(done?'':(lv==='cb'?'pri':'ora'))+' wide" style="margin-top:6px;justify-content:space-between;text-align:left" data-'+(b.kind==='vocab'?'v':'b')+'="'+esc(b.id)+'"><span>'+esc(b.title.replace(/ · Unit \d+.*$/,'').replace(/^Từ vựng Unit \d+ · /,''))+(b.due&&b.due>=h.today&&!b.tries?' · hạn '+vn(b.due):'')+'</span><span>'+(b.kind==='shadow'?(b.tries?(b.pending?'⏳':'✓ '+Math.round(b.best/10)+'/10'):'→'):b.kind==='vocab'?(b.tries?'✓ '+b.best+'%':'→'):(b.tries?'✓ '+b.best+'%':'→'))+'</span></button>'}).join(''):''}).join('')+'</div>'});
-  $('tb').innerHTML=html;
+  $('tb').innerHTML=html+'</div>';
   each('[data-un]',function(b){b.onclick=function(){S.un=+b.dataset.un;unitView()}});
   each('[data-b]',function(b){b.onclick=function(){openBai(b.dataset.b)}});each('[data-v]',function(x){x.onclick=function(){vOpen(x.dataset.v)}})}
 start();
