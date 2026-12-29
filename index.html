@@ -230,14 +230,14 @@ function weekCal(all,soon,t){
     html+='<div class="row wkrow'+(x.st==='lock'?' lock':'')+'" style="flex-wrap:nowrap"'+(x.st==='todo'?' data-go="'+cat(b)+'" data-id="'+esc(b.id)+'"':'')+'><span style="font-size:18px">'+k[0]+'</span><span style="flex:1;min-width:0" class="small"><b>'+esc(b.title)+'</b>'+(b.n?' · '+b.n+' câu':'')+'</span>'+pill+(x.st==='todo'?'<span style="margin-left:4px;font-weight:700;color:#6B5B95">›</span>':'')+'</div>'});
   return html+'</div>'}
 function home(){stopAud();S.bai=null;var h=S.home,L=lists();navView();
-  var all=L.hw.concat(L.nghe,L.sh,L.cb,L.nc),todo=todoOf(all),done=all.filter(function(b){return b.tries}).length;
+  var all=L.hw.concat(L.nghe,L.sh,L.cb,L.nc,L.th.filter(function(b){return b.due})),todo=todoOf(all),done=all.filter(function(b){return b.tries}).length;
   var name=(S.st.name||'').split(' ').slice(-1)[0],t=h.today;
   var dueList=all.filter(function(b){return b.due&&!b.tries&&b.due>=t}).sort(function(a,b){return a.due<b.due?-1:1});
   var hero='<div class="card hero"><h2>Chào '+esc(name)+'! 👋</h2><div class="muted">'+(todo?'Em còn '+todo+' bài cô giao cần nộp. Cố lên nhé!':'Em đã xong bài được giao. Luyện thêm cho giỏi hơn nhé! 🌟')+'</div>'+
     '<div class="stats"><div class="stat"><b>'+todo+'</b><span>Bài cần nộp</span></div><div class="stat"><b>'+done+'</b><span>Bài đã làm</span></div><div class="stat"><b>'+h.mistakes+'</b><span>Câu cần ôn</span></div></div></div>'+
     weekCal(all,h.soon||[],t);
   $('app').className='';$('app').innerHTML=(S.tab==='hw'?'<div class="top2">'+hero+(weekCal(all,h.soon||[],t)?'':'<div></div>')+'</div>':'')+'<div id="tb"></div>';
-  each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;if(x.dataset.id&&c!=='tv'&&c!=='th')return openBai(x.dataset.id);S.tab=c==='cb'||c==='nc'?'un':c;home()}});
+  each('[data-go]',function(x){x.style.cursor='pointer';x.onclick=function(){var c=x.dataset.go;if(x.dataset.id&&c!=='tv')return openBai(x.dataset.id);S.tab=c==='cb'||c==='nc'?'un':c;home()}});
   if(S.tab==='hw')listView(L.hw,'📭','Chưa có bài tập về nhà.','📌 Bài tập về nhà','Làm 1 lần, nộp trước hạn. Sau hạn em xem đáp án và làm lại được.');
   else if(S.tab==='nghe')listView(L.nghe,'🎧','Chưa có bài nghe.','🎧 Listening','Nghe nhiều lần, chỉnh tốc độ được. Bài có hạn: nộp 1 lần, sau hạn xem lời bài nghe.');
   else if(S.tab==='sh')listView(L.sh,'🎙️','Chưa có bài shadowing.','🎙️ Shadowing','Nghe – nhại – che chữ – ghi âm gửi cô. Trước hạn em gửi lại được nhiều lần, cô chấm bài mới nhất.');
@@ -429,7 +429,7 @@ function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.
       '<div class="lbar"><i style="width:'+Math.round(pass/st.length*100)+'%"></i></div></div><div class="lpath">';
     st.slice().reverse().forEach(function(b){var l=b.ladder,ok=b.best!=null&&b.best>=need,lock=!!b.locked,f=b.first!=null?b.first:b.best,s=f==null?0:f>=90?3:f>=70?2:f>=50?1:0,cur=!lock&&!ok;
       var ss='';for(var i=0;i<3;i++)ss+=i<s?'⭐':'<span class="gs">⭐</span>';
-      out+='<div class="lstep'+(lock?' lk':ok?' ok':' cur')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+'><div class="lic">'+(lock?'🔒':esc(l.icon||'⛰️'))+'</div><div class="lbd"><div class="lnm">'+LB+' '+l.step+' · '+esc(l.name)+(l.lv?' <span class="pill lvp">'+esc(l.lv)+'</span>':'')+'</div><div class="small muted">'+esc(l.desc||'')+' · '+(b.n||'')+' câu · '+(b.mins||'')+' phút</div>'+
+      out+='<div class="lstep'+(lock?' lk':ok?' ok':' cur')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+'><div class="lic">'+(lock?'🔒':esc(l.icon||'⛰️'))+'</div><div class="lbd"><div class="lnm">'+LB+' '+l.step+' · '+esc(l.name)+(l.lv?' <span class="pill lvp">'+esc(l.lv)+'</span>':'')+'</div><div class="small muted">'+esc(l.desc||'')+' · '+(b.n||'')+' câu · '+(b.mins||'')+' phút'+(b.due?' · <b style="color:#c0392b">Hạn '+vn(b.due)+'</b>':'')+'</div>'+
         (lock?'<div class="small" style="color:#9a8fb5">Đạt '+need+'% ở '+LB+' '+(l.step-1)+' để mở</div>':'<div class="lst">'+ss+(b.best!=null?' <b>'+b.best+'%</b> cao nhất':' <span class="small muted">chưa làm</span>')+'</div>')+'</div>'+
         (lock?'':'<button class="btn '+(cur?'ora':'pri')+' lgo">'+(b.best!=null?'Làm lại':'Bắt đầu')+'</button>')+'</div>'});
     out+='</div>';
