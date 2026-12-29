@@ -333,7 +333,7 @@ function ktSum(ids){var m={};try{m=JSON.parse(localStorage.getItem('ml_kt_'+S.co
 function ktCard(st,tips,title,sub){var ks=Object.keys(st).map(function(k){return{k:k,r:st[k][0],t:st[k][1],p:Math.round(st[k][0]/st[k][1]*100)}}).sort(function(a,b){return a.p-b.p||b.t-a.t});
   var weak=ks.filter(function(x){return x.p<60}),h='<div class="card"><div class="gtitle">'+title+'</div>'+(sub?'<div class="small muted" style="margin:-4px 0 8px">'+sub+'</div>':'');
   h+=ks.map(function(x){var col=x.p>=80?'#2E8B57':x.p>=60?'#E0A100':'#C0392B';return'<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span class="small" style="flex:0 0 46%;min-width:0">'+(x.p<60?'⚠️ ':x.p>=80?'✅ ':'')+esc(x.k)+'</span><span style="flex:1;height:9px;background:#EEE9F7;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:'+x.p+'%;background:'+col+'"></i></span><b class="small" style="flex:0 0 74px;text-align:right">'+String(Math.round(x.r*10)/10).replace('.',',')+'/'+x.t+' · '+x.p+'%</b></div>'}).join('');
-  if(weak.length){h+='<div style="margin-top:10px;padding:10px;border-radius:12px;background:#FFF4F0"><b>🎯 Phần kiến thức cần chú ý</b>'+weak.slice(0,4).map(function(x){return'<div class="small" style="margin-top:6px"><b>'+esc(x.k)+'</b> ('+x.p+'%)'+(tips&&tips[x.k]?': '+esc(tips[x.k]):'')+'</div>'}).join('')+'<div class="small muted" style="margin-top:6px">Đọc kỹ giải thích các câu sai bên dưới; câu sai đã vào tab «Ôn sai».</div></div>'}
+  if(weak.length){h+='<div style="margin-top:10px;padding:10px;border-radius:12px;background:#FFF4F0"><b>🎯 Phần kiến thức cần chú ý</b>'+weak.slice(0,4).map(function(x){return'<div class="small" style="margin-top:6px"><b>'+esc(x.k)+'</b> ('+x.p+'%)'+(tips&&tips[x.k]?': '+esc(tips[x.k]):'')+'</div>'}).join('')+(tips?'<div class="small muted" style="margin-top:6px">Đọc kỹ giải thích các câu sai bên dưới; câu sai đã vào tab «Ôn sai».</div>':'')+'</div>'}
   else h+='<div class="small" style="margin-top:8px;color:#2E8B57"><b>🌟 Không có phần nào dưới 60%. Giữ vững nhé!</b></div>';
   return h+'</div>'}
 function result(r){clearInterval(S.qtk);if(!r.ok)return alertCard(r.msg);var b=S.bai,c=b.content;S.bai=null;
@@ -557,13 +557,14 @@ function gvStart(){$('hd').textContent='Ms.Lynn · Giáo viên';$('hs').textCont
     $('pgo').onclick=function(){S.pin=$('pin').value.trim();sessionStorage.setItem('ml_pin',S.pin);gvLoad()};return}
   gvLoad()}
 function gvLoad(){busy();call('tBoard',S.pin,S.gcls).then(function(r){if(!r.ok){sessionStorage.removeItem('ml_pin');S.pin='';return gvStart()}S.gv=r;S.gcls=r.cls;$('out').hidden=false;gvView()}).catch(err)}
-function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng quan'],['bc','📑 Theo loại bài'],['tq','📋 BTVN'],['sk','📊 Mạnh – yếu'],['cc','🤖 Máy đã chấm'],['zl','💬 Tin Zalo'],['fl','🚩 Nghi vấn',r.flags.length],['nd','📦 Nạp bài']];
+function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng quan'],['bc','📑 Theo loại bài'],['tq','📋 BTVN'],['sk','📊 Mạnh – yếu']].concat(r.de?[['de','📝 Luyện đề vào 10']]:[]).concat([['cc','🤖 Máy đã chấm'],['zl','💬 Tin Zalo'],['fl','🚩 Nghi vấn',r.flags.length],['nd','📦 Nạp bài']]);
   var html='<div class="row" style="margin-top:8px"><select id="gc" style="width:auto">'+r.classes.map(function(c){return'<option'+(c===r.cls?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button class="btn sm" id="grl">↻ Tải lại</button></div>'+
     '<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.gtab===t[0]?'on':'')+'" data-g="'+t[0]+'">'+t[1]+(t[2]?'<span class="badge">'+t[2]+'</span>':'')+'</button>'}).join('')+'</div><div id="gb"></div>';
   $('app').innerHTML=html;$('gc').onchange=function(){S.gcls=this.value;gvLoad()};$('grl').onclick=gvLoad;
   each('[data-g]',function(b){b.onclick=function(){S.gtab=b.dataset.g;gvView()}});
   var el=$('gb');
-  if(S.gtab==='ov'){el.innerHTML=gvOverview(r);each('[data-stu]',function(b){b.onclick=function(){var d=$('sd'+b.dataset.stu);d.hidden=!d.hidden}})}
+  if(S.gtab==='de'&&r.de){el.innerHTML=gvDe(r);each('[data-dst]',function(b){b.onclick=function(){var d=$('dd'+b.dataset.dst);d.hidden=!d.hidden}})}
+  else if(S.gtab==='ov'){el.innerHTML=gvOverview(r);each('[data-stu]',function(b){b.onclick=function(){var d=$('sd'+b.dataset.stu);d.hidden=!d.hidden}})}
   else if(S.gtab==='tq'){el.innerHTML=r.hw.length?'<div class="card" style="overflow-x:auto"><table><tr><th class="l">Học sinh</th>'+r.hw.map(function(h){return'<th>'+esc(h.title)+'<div class="small muted">hạn '+vn(h.due)+'</div></th>'}).join('')+'</tr>'+
     r.students.map(function(s){return'<tr><td class="l">'+esc(s.name)+'<div class="small muted">'+esc(s.code)+'</div></td>'+s.hw.map(function(x,i){var h=r.hw[i];return'<td>'+(x?(x.pend?'🟡 ':'✅ ')+x.got+'/'+x.tot:(h.past?'❌':'⬜'))+'</td>'}).join('')+'</tr>'}).join('')+'</table><p class="small muted">✅ đã nộp (lần đầu) · 🟡 còn câu chờ cô chấm · ❌ quá hạn chưa nộp · ⬜ chưa nộp</p></div>':'<div class="card muted">Chưa có bài có hạn. Cô điền cột «Hạn» trong trang Bai để giao bài.</div>'}
   else if(S.gtab==='sk'){var ks=Object.keys(r.skills);el.innerHTML=ks.length?'<div class="card"><b>Cả lớp</b>'+ks.map(function(k){var s=r.skills[k],p=Math.round(s.g/s.m*100);return'<div class="small" style="margin-top:6px">'+esc(k)+' · '+p+'%<div class="bar"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div>'+
@@ -596,6 +597,18 @@ function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng qu
   else{var nm2={};r.students.forEach(function(s){nm2[s.code]=s.name});el.innerHTML=r.flags.length?'<div class="card"><table><tr><th>Ngày</th><th class="l">Học sinh</th><th>Bài</th><th class="l">Cờ</th></tr>'+r.flags.slice().reverse().map(function(f){return'<tr><td>'+vn(f.at)+'</td><td class="l">'+esc(nm2[f.code]||f.code)+'</td><td>'+esc(f.bai)+'</td><td class="l">'+esc(f.flag)+'</td></tr>'}).join('')+'</table></div>':'<div class="card empty"><div>🛡️</div>Không có bài nghi vấn.</div>'}}
 
 // ===== Tổng quan cho cô (26/12): số liệu chính + mạnh/yếu từng em =====
+function gvDe(r){var D=r.de,cb=((r.cats||{}).cb||{}).st||{},ids=D.list.map(function(d){return d.id});
+  var h='<div class="card"><b>📝 Luyện đề vào 10 – '+esc(r.cls)+'</b><div class="small muted">Tính theo lần làm GẦN NHẤT của mỗi đề. Phần dưới 60% là phần cần dạy lại / giao thêm bài.</div>'+
+    '<div class="small" style="margin-top:8px">'+D.list.filter(function(d){return d.done}).map(function(d){return'<span class="pill" style="margin:2px">Đề '+d.step+': '+d.done+'/'+r.students.length+' em</span>'}).join('')+(D.list.some(function(d){return d.done})?'':'<span class="muted">Chưa em nào làm đề.</span>')+'</div></div>';
+  if(Object.keys(D.kt).length)h+=ktCard(D.kt,null,'📊 Cả lớp – theo phần kiến thức');
+  var rows=r.students.map(function(s){var x=D.st[s.code],b=cb[s.code]||{best:{}},sc=ids.map(function(i){return b.best[i]}).filter(function(v){return v!=null&&v>=0}),av=sc.length?Math.round(sc.reduce(function(a,v){return a+v},0)/sc.length):null;
+    var wk=x?Object.keys(x.kt).map(function(k){return{k:k,p:x.kt[k][0]/x.kt[k][1]*100,t:x.kt[k][1]}}).filter(function(o){return o.p<60}).sort(function(a,b){return a.p-b.p}).slice(0,3):[];
+    return{s:s,x:x,av:av,wk:wk}}).sort(function(a,b){return(a.av==null?999:a.av)-(b.av==null?999:b.av)});
+  h+='<div class="card"><b>Từng học sinh</b> <span class="small muted">(bấm tên để xem chi tiết)</span>'+rows.map(function(o){var c=o.s.code;
+    return'<div style="border-top:1px solid #eee;padding:8px 0"><div class="row" style="flex-wrap:nowrap;cursor:pointer" data-dst="'+esc(c)+'"><b style="flex:1">'+esc(o.s.name)+'</b><span class="small muted">'+(o.x?o.x.n+' đề':'chưa làm')+'</span>'+(o.av!=null?' <span class="pill '+(o.av>=80?'g':o.av>=50?'y':'r')+'">TB '+o.av+'%</span>':'')+'</div>'+
+      (o.wk.length?'<div class="small" style="color:#C0392B;margin-top:3px">⚠️ '+o.wk.map(function(w){return esc(w.k)+' '+Math.round(w.p)+'%'}).join(' · ')+'</div>':'')+
+      '<div id="dd'+esc(c)+'" hidden>'+(o.x?ktCard(o.x.kt,null,'📊 '+esc(o.s.name)):'<div class="small muted">Em chưa làm đề nào.</div>')+'</div></div>'}).join('')+'</div>';
+  return h}
 function gvOverview(r){var hw=r.hw,t=r.today,due=hw.filter(function(h){return h.past||h.due<=t}),ks=Object.keys(r.skills||{});
   var P=function(x){return Math.round(x)};
   var stu=r.students.map(function(s){var nd=0,late=0,sum=0,n=0;due.forEach(function(h){var x=s.hw[hw.indexOf(h)];if(x){nd++;if(x.pct!=null){sum+=x.pct;n++}}else late++});
