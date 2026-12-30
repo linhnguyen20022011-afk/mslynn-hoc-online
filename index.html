@@ -149,6 +149,39 @@ main.rd{max-width:880px}main.rd.wide{max-width:1240px}
 @media(min-width:900px) and (max-width:1220px){header{padding:0 16px;gap:8px}nav{padding-left:8px;margin-left:2px;overflow-x:auto}nav button{padding:8px 9px;font-size:13px;gap:4px}header small{display:none}}
 @media(max-width:899px){.land .feat{display:none}}
 u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--ora);font-weight:800}
+
+/* Bản đồ đảo – Luyện đề vào 10 (30/12) */
+.dmap{position:relative;border-radius:22px;padding:18px 10px 22px;margin:8px 0 14px;overflow:hidden;
+ background:radial-gradient(120% 60% at 50% 0%,#5FD3F0 0%,#2BB3E3 35%,#1C86C9 75%,#1667AE 100%)}
+.dmap:before{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30 q15 -10 30 0 t30 0' stroke='white' stroke-width='2' fill='none' opacity='.5'/%3E%3Cpath d='M60 50 q15 -8 30 0 t30 0' stroke='white' stroke-width='1.5' fill='none' opacity='.35'/%3E%3C/svg%3E")}
+.dmap h3{position:relative;text-align:center;color:#fff;margin:0;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.dmap .dsub{position:relative;text-align:center;color:#E6F7FF;font-size:12.5px;margin:4px 0 6px}
+.dgrid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px}
+@media(min-width:900px){.dgrid{grid-template-columns:repeat(4,1fr);gap:10px 14px}}
+.disl{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:6px 0 4px;transition:transform .15s}
+.disl:hover{transform:translateY(-3px)}
+.disl:nth-child(even){margin-top:22px}
+.dland{position:relative;width:104px;height:76px}
+.dland .sea{position:absolute;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(1px)}
+.dland .sand{position:absolute;left:8px;right:8px;bottom:6px;height:30px;border-radius:50%;background:radial-gradient(#FFE9B0,#F2C46B)}
+.dland .grass{position:absolute;left:16px;right:16px;bottom:16px;height:30px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 40% 30%,#8EE06A,#3FA34D);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.dland .em{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:36px;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.dland .em i{font-style:normal;font-size:24px;margin-left:-6px;vertical-align:4px}
+.dlab{background:#fff;border-radius:12px;padding:5px 8px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.15);min-width:92px;max-width:112px;margin-top:-4px;position:relative}
+.dlab b{display:block;font-size:12.5px;color:#2E2A47;line-height:1.2}
+.dlab span{display:block;font-size:10.5px;color:#6b6b6b}
+.dlab .ds{font-size:10px;margin-top:2px;color:#2E2A47;white-space:nowrap;letter-spacing:-1px}
+.disl.lk{filter:grayscale(.7) brightness(.92);opacity:.8;cursor:not-allowed}
+.disl.lk .dtag{background:#5b5b6b}
+.disl.ok .dlab{background:#E8F8EC}
+.disl.now .dlab{background:#FFF4D6;outline:3px solid #FBB315}
+.disl .dtag{white-space:nowrap;position:absolute;top:0;right:4px;background:#E8463C;color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;z-index:2}
+.disl.ok .dtag{background:#1E8A5F}
+.dsvg{position:absolute;inset:0;pointer-events:none}
+.dlab .ds .gs{display:inline;margin:0}
+.disl .dtag{right:auto;left:calc(50% + 22px)}
+@media(min-width:900px){.dland{width:150px;height:110px}.dland .sand{height:42px}.dland .grass{left:22px;right:22px;bottom:22px;height:44px}.dland .em{font-size:54px;bottom:34px}.dland .em i{font-size:34px}.dlab{max-width:150px;min-width:120px}.dlab b{font-size:14px}.dlab span{font-size:12px}.disl .dtag{left:calc(50% + 36px)}}
 </style></head><body>
 <header><div class="logo"></div><div><b id="hd">Ms.Lynn English</b><small id="hs">Học online</small></div><nav id="nav" hidden></nav><span class="sp"></span><button id="out" hidden>Thoát</button></header>
 <main id="app"></main><footer class="ft"><div><b>Ms.Lynn English</b> · Together we can!</div><div class="small">Học online lớp Ms.Lynn · Bài luyện mỗi ngày, cô theo dõi tiến bộ của em.</div></footer>
@@ -418,6 +451,20 @@ function say(t,rate){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
 function mastery(b){var o=ltGet();return Object.keys(o).filter(function(k){return k.indexOf(b.id+'|')===0&&o[k].b>=3}).length}
 
+
+// ===== Bản đồ đảo cho bộ «Đề» (30/12) =====
+var DISL={1:['Làng Nghề','🏺','🏡'],2:['Thành Phố','🏙️','🚲'],3:['Tết Xưa','🏮','🧧'],4:['Đồng Quê','🌾','🏡'],5:['Công Nghệ','📱','📡'],6:['Xanh','🌳','🐢'],7:['Sức Khoẻ','⚽','🚴'],8:['Rừng Nhiệt Đới','🌴','🦜'],9:['Ước Mơ','🚀','🧑‍🍳'],
+ 10:['Ngôn Ngữ','🌍','📖'],11:['Kì Quan','⛰️','⛵'],12:['Bão Giông','⛈️','🌪️'],13:['Đồng Đội','🤝','♻️'],14:['Du Lịch','🧳','✈️'],15:['Khoa Học','🔬','🔥'],16:['Nước Trong','💧','🐬'],17:['Chợ Phiên','🧺','🎪'],18:['Về Đích','🏯','🏆']};
+function deMap(st,need){var t=S.home.today,wk=addDays(t,6),now=null;st.forEach(function(b){if(!now&&b.due&&b.due>=t&&!b.locked&&!(b.best!=null&&b.best>=need))now=b.id});
+  var h='<div class="dmap" id="dmap"><h3>🗺️ Hành trình vào 10</h3><div class="dsub">Mỗi đề là một hòn đảo · 40 câu, 60 phút · đạt từ '+need+'% là chinh phục đảo</div><div class="dgrid">';
+  st.forEach(function(b){var l=b.ladder,I=DISL[l.step]||['Đảo '+l.step,'🏝️',''],ok=b.best!=null&&b.best>=need,lock=!!b.locked,f=b.first!=null?b.first:b.best,s=f==null?0:f>=90?3:f>=70?2:f>=50?1:0,ss='';
+    for(var i=0;i<3;i++)ss+=i<s?'⭐':'<span class="gs">⭐</span>';
+    var tag=lock?'🔒':ok?'✓ '+b.best+'%':b.id===now?'Tuần này':b.due&&b.due<t&&b.best==null?'Quá hạn':'';
+    h+='<div class="disl'+(lock?' lk':ok?' ok':b.id===now?' now':'')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+' title="'+esc(l.name||'')+'">'+(tag?'<span class="dtag">'+tag+'</span>':'')+
+      '<div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">'+I[1]+(I[2]?'<i>'+I[2]+'</i>':'')+'</div></div>'+
+      '<div class="dlab"><b>Đảo '+esc(I[0])+'</b><span>Đề '+l.step+(b.due?' · hạn '+vn(b.due):'')+'</span><div class="ds">'+(b.best!=null?ss:'<span class="small muted">chưa làm</span>')+'</div></div></div>'});
+  h+='<div class="disl" id="dtre"><div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">💎<i>📜</i></div></div><div class="dlab"><b>Đảo Kho Báu</b><span>Ôn phần em hay sai</span></div></div>';
+  return h+'</div></div>'}
 // --- danh sách bộ từ ---
 function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.ladder.set;(sets[k]=sets[k]||[]).push(b)});
   var keys=Object.keys(sets).sort();if(!S.lset||!sets[S.lset])S.lset=keys[keys.length-1];
@@ -426,18 +473,19 @@ function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.
     var LB=L0.lbl||'Bậc',fr=pass/st.length,badge=pass>=st.length?'🏆':fr>=.8?'🥇':fr>=.6?'🥈':pass>=1?'🥉':'🎒';
     out+='<div class="card lhero"><div class="lh-t">🏔️ '+esc(L0.setName||'Thử thách')+'</div><div class="lh-s">Vượt từng '+LB.toLowerCase()+' · đạt từ '+need+'% để mở '+LB.toLowerCase()+' tiếp theo · làm lại bao nhiêu lần cũng được</div>'+
       '<div class="lstat"><div><b>'+badge+'</b><span>Huy hiệu</span></div><div><b>'+pass+'/'+st.length+'</b><span>'+LB+' đã vượt</span></div><div><b>⭐ '+stars+'</b><span>Sao (lần đầu)</span></div></div>'+
-      '<div class="lbar"><i style="width:'+Math.round(pass/st.length*100)+'%"></i></div></div><div class="lpath">';
+      '<div class="lbar"><i style="width:'+Math.round(pass/st.length*100)+'%"></i></div></div>'+(LB==='Đề'?deMap(st,need):'')+'<div class="lpath"'+(LB==='Đề'?' hidden':'')+'>';
     st.slice().reverse().forEach(function(b){var l=b.ladder,ok=b.best!=null&&b.best>=need,lock=!!b.locked,f=b.first!=null?b.first:b.best,s=f==null?0:f>=90?3:f>=70?2:f>=50?1:0,cur=!lock&&!ok;
       var ss='';for(var i=0;i<3;i++)ss+=i<s?'⭐':'<span class="gs">⭐</span>';
       out+='<div class="lstep'+(lock?' lk':ok?' ok':' cur')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+'><div class="lic">'+(lock?'🔒':esc(l.icon||'⛰️'))+'</div><div class="lbd"><div class="lnm">'+LB+' '+l.step+' · '+esc(l.name)+(l.lv?' <span class="pill lvp">'+esc(l.lv)+'</span>':'')+'</div><div class="small muted">'+esc(l.desc||'')+' · '+(b.n||'')+' câu · '+(b.mins||'')+' phút'+(b.due?' · <b style="color:#c0392b">Hạn '+vn(b.due)+'</b>':'')+'</div>'+
         (lock?'<div class="small" style="color:#9a8fb5">Đạt '+need+'% ở '+LB+' '+(l.step-1)+' để mở</div>':'<div class="lst">'+ss+(b.best!=null?' <b>'+b.best+'%</b> cao nhất':' <span class="small muted">chưa làm</span>')+'</div>')+'</div>'+
         (lock?'':'<button class="btn '+(cur?'ora':'pri')+' lgo">'+(b.best!=null?'Làm lại':'Bắt đầu')+'</button>')+'</div>'});
     out+='</div>';
-    var ks=ktSum(st.map(function(b){return b.id}));if(ks)out+=ktCard(ks.st,null,'📊 Phần kiến thức của em – tổng '+ks.n+' '+LB.toLowerCase()+' đã làm','Tính theo lần làm gần nhất của mỗi '+LB.toLowerCase()+' trên máy này. Phần ⚠️ dưới 60% là phần cần ôn thêm.');
+    var ks=ktSum(st.map(function(b){return b.id}));if(ks)out+='<div id="ktsum"></div>'+ktCard(ks.st,null,'📊 Phần kiến thức của em – tổng '+ks.n+' '+LB.toLowerCase()+' đã làm','Tính theo lần làm gần nhất của mỗi '+LB.toLowerCase()+' trên máy này. Phần ⚠️ dưới 60% là phần cần ôn thêm.');
     var bd=(h.board||{})[k];if(bd&&bd.list&&bd.list.length){out+='<div class="sec">🏅 Bảng vinh danh lớp</div><div class="card lboard">'+bd.list.map(function(x,i){return '<div class="lrow'+(x.me?' me':'')+'"><span class="lrk">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><span class="lnm2">'+esc(x.n)+(x.me?' (em)':'')+'</span><span class="small muted">'+x.p+' bậc</span><b>⭐ '+x.s+'</b></div>'}).join('')+'<div class="small muted" style="margin-top:6px">Sao tính theo LẦN LÀM ĐẦU · vượt bậc tính điểm cao nhất · '+bd.list.length+'/'+bd.total+' bạn đã tham gia</div></div>'}
     else out+='<div class="card small muted">🏅 Bảng vinh danh lớp sẽ hiện khi các bạn bắt đầu leo. Em hãy là người đầu tiên!</div>';
   });
   $('tb').innerHTML=out;each('[data-lb]',function(d){d.onclick=function(){openBai(d.dataset.lb)}});
+  if($('dtre'))$('dtre').onclick=function(){var e=$('ktsum');if(e)e.scrollIntoView({behavior:'smooth'});else toast('Làm ít nhất 1 đề để mở Kho Báu: máy sẽ chỉ ra phần em hay sai nhất')};
   each('[data-ls]',function(d){d.onclick=function(){S.lset=d.dataset.ls;ladderView(list)}});
 }
 function vocabList(L){var due=ltDue(),xp=+(localStorage.getItem('ml_xp_'+S.code)||0),stk=streak();
