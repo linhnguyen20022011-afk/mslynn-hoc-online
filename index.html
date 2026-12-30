@@ -179,9 +179,11 @@ u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:
 .disl .dtag{white-space:nowrap;position:absolute;top:0;right:4px;background:#E8463C;color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;z-index:2}
 .disl.ok .dtag{background:#1E8A5F}
 .dsvg{position:absolute;inset:0;pointer-events:none}
+.dland.pic{width:118px;height:auto}.dland.pic img{width:100%;display:block;filter:drop-shadow(0 8px 6px rgba(0,40,90,.35))}
+.disl.ok .dland.pic img{filter:drop-shadow(0 0 10px rgba(255,230,120,.9)) drop-shadow(0 8px 6px rgba(0,40,90,.35))}
 .dlab .ds .gs{display:inline;margin:0}
 .disl .dtag{right:auto;left:calc(50% + 22px)}
-@media(min-width:900px){.dland{width:150px;height:110px}.dland .sand{height:42px}.dland .grass{left:22px;right:22px;bottom:22px;height:44px}.dland .em{font-size:54px;bottom:34px}.dland .em i{font-size:34px}.dlab{max-width:150px;min-width:120px}.dlab b{font-size:14px}.dlab span{font-size:12px}.disl .dtag{left:calc(50% + 36px)}}
+@media(min-width:900px){.dland.pic{width:180px;height:auto}.dland{width:150px;height:110px}.dland .sand{height:42px}.dland .grass{left:22px;right:22px;bottom:22px;height:44px}.dland .em{font-size:54px;bottom:34px}.dland .em i{font-size:34px}.dlab{max-width:150px;min-width:120px}.dlab b{font-size:14px}.dlab span{font-size:12px}.disl .dtag{left:calc(50% + 36px)}}
 
 /* Ô biểu tượng chọn phần học (30/12) */
 .ltiles{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;margin:4px 0 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -479,13 +481,14 @@ function mastery(b){var o=ltGet();return Object.keys(o).filter(function(k){retur
 // ===== Bản đồ đảo cho bộ «Đề» (30/12) =====
 var DISL={1:['Làng Nghề','🏺','🏡'],2:['Thành Phố','🏙️','🚲'],3:['Tết Xưa','🏮','🧧'],4:['Đồng Quê','🌾','🏡'],5:['Công Nghệ','📱','📡'],6:['Xanh','🌳','🐢'],7:['Sức Khoẻ','⚽','🚴'],8:['Rừng Nhiệt Đới','🌴','🦜'],9:['Ước Mơ','🚀','🧑‍🍳'],
  10:['Ngôn Ngữ','🌍','📖'],11:['Kì Quan','⛰️','⛵'],12:['Bão Giông','⛈️','🌪️'],13:['Đồng Đội','🤝','♻️'],14:['Du Lịch','🧳','✈️'],15:['Khoa Học','🔬','🔥'],16:['Nước Trong','💧','🐬'],17:['Chợ Phiên','🧺','🎪'],18:['Về Đích','🏯','🏆']};
+var DIMG={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1};
 function deMap(st,need){var t=S.home.today,wk=addDays(t,6),now=null;st.forEach(function(b){if(!now&&b.due&&b.due>=t&&!b.locked&&!(b.best!=null&&b.best>=need))now=b.id});
   var h='<div class="dmap" id="dmap"><h3>🗺️ Hành trình vào 10</h3><div class="dsub">Mỗi đề là một hòn đảo · 40 câu, 60 phút · đạt từ '+need+'% là chinh phục đảo</div><div class="dgrid">';
   st.forEach(function(b){var l=b.ladder,I=DISL[l.step]||['Đảo '+l.step,'🏝️',''],ok=b.best!=null&&b.best>=need,lock=!!b.locked,f=b.first!=null?b.first:b.best,s=f==null?0:f>=90?3:f>=70?2:f>=50?1:0,ss='';
     for(var i=0;i<3;i++)ss+=i<s?'⭐':'<span class="gs">⭐</span>';
     var tag=lock?'🔒':ok?'✓ '+b.best+'%':b.id===now?'Tuần này':b.due&&b.due<t&&b.best==null?'Quá hạn':'';
     h+='<div class="disl'+(lock?' lk':ok?' ok':b.id===now?' now':'')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+' title="'+esc(l.name||'')+'">'+(tag?'<span class="dtag">'+tag+'</span>':'')+
-      '<div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">'+I[1]+(I[2]?'<i>'+I[2]+'</i>':'')+'</div></div>'+
+      (DIMG[l.step]?'<div class="dland pic"><img src="img/dao/d'+('0'+l.step).slice(-2)+'.webp" alt="" loading="lazy"></div>':'<div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">'+I[1]+(I[2]?'<i>'+I[2]+'</i>':'')+'</div></div>')+
       '<div class="dlab"><b>Đảo '+esc(I[0])+'</b><span>Đề '+l.step+(b.due?' · hạn '+vn(b.due):'')+'</span><div class="ds">'+(b.best!=null?ss:'<span class="small muted">chưa làm</span>')+'</div></div></div>'});
   h+='<div class="disl" id="dtre"><div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">💎<i>📜</i></div></div><div class="dlab"><b>Đảo Kho Báu</b><span>Ôn phần em hay sai</span></div></div>';
   return h+'</div></div>'}
