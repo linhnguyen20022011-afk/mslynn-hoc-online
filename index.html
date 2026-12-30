@@ -557,13 +557,14 @@ function gvStart(){$('hd').textContent='Ms.Lynn · Giáo viên';$('hs').textCont
     $('pgo').onclick=function(){S.pin=$('pin').value.trim();sessionStorage.setItem('ml_pin',S.pin);gvLoad()};return}
   gvLoad()}
 function gvLoad(){busy();call('tBoard',S.pin,S.gcls).then(function(r){if(!r.ok){sessionStorage.removeItem('ml_pin');S.pin='';return gvStart()}S.gv=r;S.gcls=r.cls;$('out').hidden=false;gvView()}).catch(err)}
-function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng quan'],['bc','📑 Theo loại bài'],['tq','📋 BTVN'],['sk','📊 Mạnh – yếu']].concat(r.de?[['de','📝 Luyện đề vào 10']]:[]).concat([['cc','🤖 Máy đã chấm'],['zl','💬 Tin Zalo'],['fl','🚩 Nghi vấn',r.flags.length],['nd','📦 Nạp bài']]);
+function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng quan'],['bc','📑 Theo loại bài'],['tq','📋 BTVN'],['sk','📊 Mạnh – yếu']].concat(r.de?[['de','📝 Luyện đề vào 10']]:[]).concat([['rk','🏆 Xếp hạng & báo cáo'],['cc','🤖 Máy đã chấm'],['zl','💬 Tin Zalo'],['fl','🚩 Nghi vấn',r.flags.length],['nd','📦 Nạp bài']]);
   var html='<div class="row" style="margin-top:8px"><select id="gc" style="width:auto">'+r.classes.map(function(c){return'<option'+(c===r.cls?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button class="btn sm" id="grl">↻ Tải lại</button></div>'+
     '<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.gtab===t[0]?'on':'')+'" data-g="'+t[0]+'">'+t[1]+(t[2]?'<span class="badge">'+t[2]+'</span>':'')+'</button>'}).join('')+'</div><div id="gb"></div>';
   $('app').innerHTML=html;$('gc').onchange=function(){S.gcls=this.value;gvLoad()};$('grl').onclick=gvLoad;
   each('[data-g]',function(b){b.onclick=function(){S.gtab=b.dataset.g;gvView()}});
   var el=$('gb');
   if(S.gtab==='de'&&r.de){el.innerHTML=gvDe(r);each('[data-dst]',function(b){b.onclick=function(){var d=$('dd'+b.dataset.dst);d.hidden=!d.hidden}})}
+  else if(S.gtab==='rk'){el.innerHTML=gvRank(r).h;gvRankBind()}
   else if(S.gtab==='ov'){el.innerHTML=gvOverview(r);each('[data-stu]',function(b){b.onclick=function(){var d=$('sd'+b.dataset.stu);d.hidden=!d.hidden}})}
   else if(S.gtab==='tq'){el.innerHTML=r.hw.length?'<div class="card" style="overflow-x:auto"><table><tr><th class="l">Học sinh</th>'+r.hw.map(function(h){return'<th>'+esc(h.title)+'<div class="small muted">hạn '+vn(h.due)+'</div></th>'}).join('')+'</tr>'+
     r.students.map(function(s){return'<tr><td class="l">'+esc(s.name)+'<div class="small muted">'+esc(s.code)+'</div></td>'+s.hw.map(function(x,i){var h=r.hw[i];return'<td>'+(x?(x.pend?'🟡 ':'✅ ')+x.got+'/'+x.tot:(h.past?'❌':'⬜'))+'</td>'}).join('')+'</tr>'}).join('')+'</table><p class="small muted">✅ đã nộp (lần đầu) · 🟡 còn câu chờ cô chấm · ❌ quá hạn chưa nộp · ⬜ chưa nộp</p></div>':'<div class="card muted">Chưa có bài có hạn. Cô điền cột «Hạn» trong trang Bai để giao bài.</div>'}
@@ -595,6 +596,86 @@ function gvView(){var r=S.gv;S.gtab=S.gtab||'ov';var tabs=[['ov','🏠 Tổng qu
   else if(S.gtab==='nd'){el.innerHTML='<div class="card"><b>📦 Nạp bài mới</b><div class="muted small">Khi Claude soạn thêm bài (luyện thêm, nghe, shadowing), cô bấm nút này để đưa bài vào app. Hạn và Bật/Tắt cô đã sửa trong Sheet được giữ nguyên.</div><p><button class="btn pri" id="sync">Nạp bài mới từ Drive</button></p><div id="syr"></div></div>';
     $('sync').onclick=function(){var b=this;b.disabled=true;call('tSync',S.pin).then(function(x){$('syr').innerHTML=x.ok?'<div class="fb g">✓ Đã nạp bản '+esc(x.version)+': thêm '+x.add+' bài, cập nhật '+x.upd+' bài.</div>':'<div class="fb r">'+esc(x.msg)+'</div>';b.disabled=false}).catch(function(e){b.disabled=false;$('syr').innerHTML='<div class="fb r">'+esc(e.message||e)+'</div>'})}}
   else{var nm2={};r.students.forEach(function(s){nm2[s.code]=s.name});el.innerHTML=r.flags.length?'<div class="card"><table><tr><th>Ngày</th><th class="l">Học sinh</th><th>Bài</th><th class="l">Cờ</th></tr>'+r.flags.slice().reverse().map(function(f){return'<tr><td>'+vn(f.at)+'</td><td class="l">'+esc(nm2[f.code]||f.code)+'</td><td>'+esc(f.bai)+'</td><td class="l">'+esc(f.flag)+'</td></tr>'}).join('')+'</table></div>':'<div class="card empty"><div>🛡️</div>Không có bài nghi vấn.</div>'}}
+
+// ===== Xếp hạng & báo cáo (30/12): điểm tổng hợp, biểu đồ, phiếu gửi phụ huynh =====
+function fx1(v){return(Math.round(v*10)/10).toFixed(1).replace('.',',')}
+var RKC=[['ontime','Nộp bài đúng hạn',30],['hwsc','Điểm bài tập về nhà',35],['prac','Kết quả luyện tập',20],['eff','Chăm luyện tập',15]];
+var RKL=[[8,'Giỏi','#1757ac'],[6.5,'Khá','#257de0'],[5,'Trung bình','#519ced'],[0,'Cần cố gắng','#84b9f3']];
+function rkTier(v){for(var i=0;i<RKL.length;i++)if(v>=RKL[i][0])return RKL[i];return RKL[3]}
+function rkData(r){var hw=r.hw,t=r.today,due=hw.filter(function(h){return h.past||h.due<=t}),C=r.cats||{},cs=Object.keys(C);
+  var raw=r.students.map(function(s){var nd=0,sum=0,n=0;due.forEach(function(h){var x=s.hw[hw.indexOf(h)];if(x){nd++;if(x.pct!=null&&!x.pend){sum+=x.pct;n++}}});
+    var ps=0,pn=0,done=0;cs.forEach(function(c){var x=C[c].st[s.code];if(x){done+=x.done;if(x.n){ps+=x.sum/x.n;pn++}}});
+    return{s:s,v:{ontime:due.length?nd/due.length*100:null,hwsc:n?sum/n:null,prac:pn?ps/pn:null},done:done,nd:nd}});
+  var mx=Math.max.apply(null,raw.map(function(o){return o.done}).concat([1]));
+  raw.forEach(function(o){o.v.eff=o.done?o.done/mx*100:(mx>1?0:null);var w=0,a=0;RKC.forEach(function(k){var x=o.v[k[0]];if(x!=null){a+=x*k[2];w+=k[2]}});
+    o.has=o.done>0||o.nd>0;o.sc=o.has&&w?Math.round(a/w)/10:null});
+  var rk=raw.filter(function(o){return o.sc!=null}).sort(function(a,b){return b.sc-a.sc||b.done-a.done}),pos=0,prev=null;
+  rk.forEach(function(o,i){if(o.sc!==prev){pos=i+1;prev=o.sc}o.pos=pos});
+  var avg={};RKC.forEach(function(k){var a=raw.map(function(o){return o.v[k[0]]}).filter(function(x){return x!=null});avg[k[0]]=a.length?a.reduce(function(p,x){return p+x},0)/a.length:null});
+  var sa=rk.length?rk.reduce(function(p,o){return p+o.sc},0)/rk.length:null;
+  return{raw:raw,rk:rk,none:raw.filter(function(o){return o.sc==null}),avg:avg,sa:sa,due:due,mx:mx}}
+function rkBars(rk,sa){if(!rk.length)return'';var W=640,L=118,R=46,bh=18,g=8,H=rk.length*(bh+g)+28,x=function(v){return L+v/10*(W-L-R)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Điểm tổng hợp từng em" style="max-width:720px;display:block">';
+  [0,2,4,6,8,10].forEach(function(v){s+='<line x1="'+x(v)+'" x2="'+x(v)+'" y1="4" y2="'+(H-22)+'" stroke="#e7e7e7"/><text x="'+x(v)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="#6b6b6b">'+v+'</text>'});
+  rk.forEach(function(o,i){var y=6+i*(bh+g),T=rkTier(o.sc),w=Math.max(x(o.sc)-L,4);
+    s+='<g><title>'+esc(o.s.name)+': '+fx1(o.sc)+'/10 · '+T[1]+' · hạng '+o.pos+'</title><rect x="'+(L-118)+'" y="'+(y-3)+'" width="'+W+'" height="'+(bh+6)+'" fill="transparent"/>'+
+      '<text x="'+(L-8)+'" y="'+(y+13)+'" font-size="12" text-anchor="end" fill="#2E2A47">'+o.pos+'. '+esc(o.s.name)+'</text>'+
+      '<rect x="'+L+'" y="'+y+'" width="'+w+'" height="'+bh+'" rx="4" fill="'+T[2]+'"/><text x="'+(L+w+6)+'" y="'+(y+13)+'" font-size="12" font-weight="700" fill="#2E2A47">'+fx1(o.sc)+'</text></g>'});
+  if(sa!=null)s+='<line x1="'+x(sa)+'" x2="'+x(sa)+'" y1="2" y2="'+(H-22)+'" stroke="#2E2A47" stroke-dasharray="4 3"/><text x="'+(x(sa)+4)+'" y="'+(H-24)+'" font-size="11" fill="#2E2A47">TB lớp '+fx1(sa)+'</text>';
+  return s+'</svg>'}
+function rkDonut(rk){var n=rk.length;if(!n)return'';var c=RKL.map(function(T){return{T:T,n:rk.filter(function(o){return rkTier(o.sc)===T}).length}}),R=54,cx=70,cy=70,a0=-Math.PI/2,s='<svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Tỉ lệ xếp loại">';
+  c.forEach(function(o){if(!o.n)return;var a1=a0+o.n/n*Math.PI*2;if(o.n===n){s+='<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+o.T[2]+'" stroke-width="22"/>'}else{var lg=a1-a0>Math.PI?1:0;
+    s+='<path d="M'+(cx+R*Math.cos(a0))+' '+(cy+R*Math.sin(a0))+' A'+R+' '+R+' 0 '+lg+' 1 '+(cx+R*Math.cos(a1))+' '+(cy+R*Math.sin(a1))+'" fill="none" stroke="'+o.T[2]+'" stroke-width="22"><title>'+o.T[1]+': '+o.n+' em</title></path>'}
+    if(o.n<n)s+='<line x1="'+(cx+(R-12)*Math.cos(a1))+'" y1="'+(cy+(R-12)*Math.sin(a1))+'" x2="'+(cx+(R+12)*Math.cos(a1))+'" y2="'+(cy+(R+12)*Math.sin(a1))+'" stroke="#fff" stroke-width="2"/>';a0=a1});
+  s+='<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#2E2A47">'+n+'</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#6b6b6b">em được xếp</text></svg>';
+  return'<div class="row" style="gap:14px;flex-wrap:wrap;align-items:center">'+s+'<div>'+c.map(function(o){return'<div class="small" style="margin:4px 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+o.T[2]+';vertical-align:-1px;margin-right:6px"></span><b>'+o.T[1]+'</b> ('+(o.T[0]?'từ '+String(o.T[0]).replace('.',','):'dưới 5')+') · '+o.n+' em · '+Math.round(o.n/n*100)+'%</div>'}).join('')+'</div></div>'}
+function rkHBar(items,ref,lab){if(!items.length)return'';var W=640,L=170,R=50,bh=16,g=10,H=items.length*(bh+g)+26,x=function(v){return L+v/100*(W-L-R)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'" style="max-width:720px;display:block">';
+  [0,25,50,75,100].forEach(function(v){s+='<line x1="'+x(v)+'" x2="'+x(v)+'" y1="2" y2="'+(H-20)+'" stroke="#e7e7e7"/><text x="'+x(v)+'" y="'+(H-5)+'" font-size="11" text-anchor="middle" fill="#6b6b6b">'+v+'%</text>'});
+  items.forEach(function(it,i){var y=4+i*(bh+g),w=Math.max(x(it.p)-L,4),low=it.p<ref;
+    s+='<g><title>'+esc(it.k)+': '+Math.round(it.p)+'%'+(it.m?' ('+it.m+' câu)':'')+'</title><text x="'+(L-8)+'" y="'+(y+12)+'" font-size="12" text-anchor="end" fill="#2E2A47">'+esc(it.k.length>26?it.k.slice(0,25)+'…':it.k)+'</text>'+
+      '<rect x="'+L+'" y="'+y+'" width="'+w+'" height="'+bh+'" rx="4" fill="'+(low?'#f18a59':'#257de0')+'"/><text x="'+(L+w+6)+'" y="'+(y+12)+'" font-size="12" font-weight="700" fill="#2E2A47">'+(low?'⚠ ':'')+Math.round(it.p)+'%</text></g>'});
+  s+='<line x1="'+x(ref)+'" x2="'+x(ref)+'" y1="0" y2="'+(H-20)+'" stroke="#2E2A47" stroke-dasharray="4 3"/></svg>';
+  return s+'<div class="small muted">Vạch đứt = mốc '+ref+'%. Cột cam có ⚠ = dưới mốc, cần ôn lại.</div>'}
+function rkPair(lbl,a,b){var f=function(v){return v==null?'–':Math.round(v)+'%'};return'<div style="margin:6px 0"><div class="small"><b>'+esc(lbl)+'</b> · em '+f(a)+' · TB lớp '+f(b)+'</div>'+
+  '<div style="position:relative;height:12px;background:#F1EEF8;border-radius:6px;margin-top:3px"><div style="height:12px;border-radius:6px;background:#257de0;width:'+(a==null?0:Math.max(2,a))+'%"></div>'+(b!=null?'<div title="TB lớp" style="position:absolute;top:-3px;left:calc('+b+'% - 1px);width:2px;height:18px;background:#2E2A47"></div>':'')+'</div></div>'}
+function rkStu(r,D,o,showPos){var T=o.sc!=null?rkTier(o.sc):null,ks=Object.keys(r.skills||{}),sk=ks.map(function(k){var x=r.skills[k].st[o.s.code];return x&&x.m>=2?{k:k,p:x.g/x.m*100,c:r.skills[k].g/r.skills[k].m*100}:null}).filter(Boolean).sort(function(a,b){return b.p-a.p});
+  var st=sk.filter(function(x){return x.p>=80}).slice(0,3),wk=sk.filter(function(x){return x.p<65}).slice(-3).reverse();
+  var h='<div id="rkcard" style="border:1px solid #E6DFF2;border-radius:14px;padding:14px;background:#fff"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><div class="small muted">Ms.Lynn English · Báo cáo học online · '+esc(r.cls)+' · '+vn(r.today)+'</div><div style="font-size:20px;font-weight:800;color:#2E2A47">'+esc(o.s.name)+'</div></div>'+
+    (T?'<div style="text-align:center;background:'+T[2]+';color:#fff;border-radius:12px;padding:8px 12px"><div style="font-size:24px;font-weight:800">'+fx1(o.sc)+'</div><div class="small">'+T[1]+(showPos?' · hạng '+o.pos+'/'+D.rk.length:'')+'</div></div>':'<span class="pill">chưa đủ dữ liệu</span>')+'</div>';
+  h+='<div style="margin-top:10px"><b class="small">📈 So với trung bình lớp</b>'+RKC.map(function(k){return o.v[k[0]]==null&&D.avg[k[0]]==null?'':rkPair(k[1],o.v[k[0]],D.avg[k[0]])}).join('')+'</div>';
+  if(sk.length)h+='<div style="margin-top:8px"><b class="small">🧩 Theo dạng bài</b>'+sk.slice(0,8).map(function(x){return rkPair(x.k,x.p,x.c)}).join('')+'</div>';
+  h+='<div class="small" style="margin-top:8px">'+(st.length?'<div>💪 <b>Làm tốt:</b> '+st.map(function(x){return esc(x.k)}).join(', ')+'</div>':'')+(wk.length?'<div>🎯 <b>Cần ôn thêm:</b> '+wk.map(function(x){return esc(x.k)}).join(', ')+'</div>':'')+
+    '<div>📚 Đã làm <b>'+o.done+'</b> bài luyện'+(D.due.length?' · nộp <b>'+o.nd+'/'+D.due.length+'</b> bài về nhà đã đến hạn':'')+'</div></div></div>';
+  var f=function(v){return v==null?'–':Math.round(v)+'%'},L=['📊 KẾT QUẢ HỌC ONLINE – '+o.s.name+' ('+r.cls+', đến '+vn(r.today)+')'];
+  if(o.sc!=null)L.push('• Điểm tổng hợp: '+fx1(o.sc)+'/10 – '+T[1]+(showPos?' (hạng '+o.pos+'/'+D.rk.length+')':''));
+  RKC.forEach(function(k){if(o.v[k[0]]!=null)L.push('• '+k[1]+': '+f(o.v[k[0]])+' (TB lớp '+f(D.avg[k[0]])+')')});
+  if(st.length)L.push('💪 Con làm tốt: '+st.map(function(x){return x.k}).join(', '));if(wk.length)L.push('🎯 Cần ôn thêm: '+wk.map(function(x){return x.k}).join(', '));
+  L.push('Phụ huynh nhắc con vào app luyện thêm phần cần ôn mỗi ngày 15 phút nhé. Cảm ơn phụ huynh! – Ms.Lynn');
+  return h+'<textarea id="rkz" rows="8" style="margin-top:10px">'+esc(L.join('\n'))+'</textarea><div class="row" style="margin-top:6px"><button class="btn pri sm" id="rkzc">📋 Sao chép tin Zalo</button><button class="btn sm" id="rkpr">🖨️ In / Lưu PDF</button></div>'}
+function gvRank(r){var D=rkData(r);S.rks=S.rks||'';
+  if(!D.rk.length)return{h:'<div class="card empty"><div>🏆</div>Lớp chưa có bài nộp nên chưa xếp hạng được.</div>',D:D};
+  var ks=Object.keys(r.skills||{}).map(function(k){var x=r.skills[k];return{k:k,p:x.g/x.m*100,m:x.m}}).filter(function(x){return x.m>=3}).sort(function(a,b){return b.p-a.p});
+  var med=['🥇','🥈','🥉'],f=function(v){return v==null?'–':Math.round(v)+'%'};
+  var h='<div class="card"><div class="gtitle">🏆 Xếp hạng cả lớp · '+esc(r.cls)+'</div><div class="small muted">Điểm tổng hợp /10 = '+RKC.map(function(k){return k[1]+' '+k[2]+'%'}).join(' · ')+'. Phần nào lớp chưa có bài thì không tính, chia lại tỉ lệ. Chỉ cô xem trang này.</div>'+
+    '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">'+[[D.sa==null?'–':fx1(D.sa),'Điểm TB lớp /10'],[D.rk.filter(function(o){return o.sc>=8}).length+'/'+D.rk.length,'Em đạt Giỏi'],[f(D.avg.ontime),'Nộp bài đúng hạn'],[f(D.avg.hwsc),'Điểm BTVN TB']].map(function(k){return'<div style="flex:1;min-width:120px;background:#F4F1FB;border-radius:12px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:#2E2A47">'+k[0]+'</div><div class="small">'+k[1]+'</div></div>'}).join('')+'</div></div>';
+  h+='<div class="card"><div class="gtitle">📊 Điểm tổng hợp từng em</div>'+rkBars(D.rk,D.sa)+'</div>';
+  h+='<div class="card"><div class="gtitle">🍩 Tỉ lệ xếp loại</div>'+rkDonut(D.rk)+'</div>';
+  if(ks.length)h+='<div class="card"><div class="gtitle">🧩 Cả lớp theo dạng bài</div>'+rkHBar(ks.slice(0,14),70,'Tỉ lệ đúng theo dạng bài')+'</div>';
+  h+='<div class="card" style="overflow-x:auto"><div class="gtitle">📋 Bảng xếp hạng</div><table style="margin-top:8px"><tr><th>Hạng</th><th class="l">Học sinh</th><th>Điểm /10</th><th>Xếp loại</th>'+RKC.map(function(k){return'<th>'+k[1]+'</th>'}).join('')+'<th>Số bài</th></tr>'+
+    D.rk.map(function(o){var T=rkTier(o.sc),cl=function(v){return v==null?'':v>=80?'#E3F4EA':v>=60?'#FDF1D4':'#FBE3DF'};return'<tr data-rks="'+esc(o.s.code)+'" style="cursor:pointer"><td><b>'+(o.pos<=3?med[o.pos-1]:o.pos)+'</b></td><td class="l"><b>'+esc(o.s.name)+'</b></td><td><b>'+fx1(o.sc)+'</b></td><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+T[2]+';margin-right:4px"></span>'+T[1]+'</td>'+
+      RKC.map(function(k){var v=o.v[k[0]];return'<td style="background:'+cl(v)+'">'+f(v)+'</td>'}).join('')+'<td>'+o.done+'</td></tr>'}).join('')+
+    D.none.map(function(o){return'<tr><td>–</td><td class="l">'+esc(o.s.name)+'</td><td colspan="'+(RKC.length+3)+'" class="small muted">chưa làm bài nào – chưa xếp</td></tr>'}).join('')+'</table><div class="small muted" style="margin-top:6px">Bấm tên một em để xem phiếu gửi phụ huynh bên dưới.</div></div>';
+  var sel=D.raw.filter(function(o){return o.s.code===S.rks})[0]||D.rk[0];S.rks=sel.s.code;
+  h+='<div class="card"><div class="row" style="align-items:center"><div class="gtitle" style="flex:1">👨‍👩‍👧 Phiếu gửi phụ huynh</div><select id="rksel" style="width:auto">'+D.raw.map(function(o){return'<option value="'+esc(o.s.code)+'"'+(o===sel?' selected':'')+'>'+esc(o.s.name)+'</option>'}).join('')+'</select></div>'+
+    '<label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="rkpos"'+(S.rkpos?' checked':'')+' style="width:auto"> Ghi thứ hạng của con trong phiếu và tin nhắn</label>'+rkStu(r,D,sel,!!S.rkpos)+'</div>';
+  return{h:h,D:D}}
+function gvRankBind(){var go=function(c){S.rks=c;gvView();setTimeout(function(){var e=$('rkcard');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},50)};
+  each('[data-rks]',function(b){b.onclick=function(){go(b.dataset.rks)}});
+  if($('rksel'))$('rksel').onchange=function(){go(this.value)};
+  if($('rkpos'))$('rkpos').onchange=function(){S.rkpos=this.checked;go(S.rks)};
+  if($('rkzc'))$('rkzc').onclick=function(){$('rkz').select();try{document.execCommand('copy');this.textContent='Đã chép ✓'}catch(e){}};
+  if($('rkpr'))$('rkpr').onclick=function(){var w=window.open('','_blank');if(!w)return toast('Trình duyệt chặn cửa sổ in');w.document.write('<html><head><meta charset="utf-8"><title>Bao cao</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#2E2A47}.small{font-size:13px}.muted{color:#777}.row{display:flex;gap:8px}.pill{padding:2px 8px;border-radius:8px;background:#eee}</style></head><body>'+$('rkcard').outerHTML+'</body></html>');w.document.close();setTimeout(function(){w.print()},300)}}
 
 // ===== Tổng quan cho cô (26/12): số liệu chính + mạnh/yếu từng em =====
 function gvDe(r){var D=r.de,cb=((r.cats||{}).cb||{}).st||{},ids=D.list.map(function(d){return d.id});
