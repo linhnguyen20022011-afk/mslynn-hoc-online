@@ -490,7 +490,7 @@ function deMap(st,need){var t=S.home.today,wk=addDays(t,6),now=null;st.forEach(f
     h+='<div class="disl'+(lock?' lk':ok?' ok':b.id===now?' now':'')+'"'+(lock?'':' data-lb="'+esc(b.id)+'"')+' title="'+esc(l.name||'')+'">'+(tag?'<span class="dtag">'+tag+'</span>':'')+
       (DIMG[l.step]?'<div class="dland pic"><img src="img/dao/d'+('0'+l.step).slice(-2)+'.webp" alt="" loading="lazy"></div>':'<div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">'+I[1]+(I[2]?'<i>'+I[2]+'</i>':'')+'</div></div>')+
       '<div class="dlab"><b>Đảo '+esc(I[0])+'</b><span>Đề '+l.step+(b.due?' · hạn '+vn(b.due):'')+'</span><div class="ds">'+(b.best!=null?ss:'<span class="small muted">chưa làm</span>')+'</div></div></div>'});
-  h+='<div class="disl" id="dtre"><div class="dland"><div class="sea"></div><div class="sand"></div><div class="grass"></div><div class="em">💎<i>📜</i></div></div><div class="dlab"><b>Đảo Kho Báu</b><span>Ôn phần em hay sai</span></div></div>';
+  h+='<div class="disl" id="dtre"><div class="dland pic"><img src="img/dao/dkb.webp" alt="Đảo Kho Báu"></div><div class="dlab"><b>Đảo Kho Báu</b><span>Ôn phần em hay sai</span></div></div>';
   return h+'</div></div>'}
 // --- danh sách bộ từ ---
 function ladderView(list){var h=S.home,sets={};list.forEach(function(b){var k=b.ladder.set;(sets[k]=sets[k]||[]).push(b)});
